@@ -1,46 +1,43 @@
-<!DOCTYPE html>
-<html lang="ja">
+<!DOCTYPE html><html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>暗号化ペット名データベース（猫・犬・うさぎ 各1,000件）</title>
+  <title>Encrypted Pet Name Database (1,000 Cats, Dogs, Rabbits Each)</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="コンテナ">
+  <div class="container">
     <header>
       <div>
-        <h1>暗号化ペット名保管庫</h1>
-        <p class="サブタイトル">猫・犬・うさぎ 各1,000件（合計3,000件・数字なし・重複なし）</p>
+        <h1>Encrypted Pet Name Vault</h1>
+        <p class="subtitle">1,000 Cats, 1,000 Dogs, 1,000 Rabbits (3,000 Total • No Numbers • No Duplicates)</p>
       </div>
-      <button class="ダウンロードボタン" id="保存ボタン">「petnames」ファイルを保存</button>
+      <button class="download-btn" id="save-btn">Save "petnames" File</button>
     </header>
 
-    <div class="操作パネル">
-      <input type="text" id="検索入力" placeholder="名前またはBase64暗号文で検索..." />
-      <select id="種類選択">
-        <option value="すべて">すべて表示 (3,000件)</option>
-        <option value="猫">猫のみ (1,000件)</option>
-        <option value="犬">犬のみ (1,000件)</option>
-        <option value="うさぎ">うさぎのみ (1,000件)</option>
-      </select>
-      <button class="補助ボタン" id="表示切替ボタン">表示: 名前 ＋ 暗号文</button>
-    </div>
+<div class="controls">
+  <input type="text" id="search-input" placeholder="Search by name or Base64 ciphertext..." />
+  <select id="type-select">
+    <option value="all">Show All (3,000)</option>
+    <option value="Cat">Cats Only (1,000)</option>
+    <option value="Dog">Dogs Only (1,000)</option>
+    <option value="Rabbit">Rabbits Only (1,000)</option>
+  </select>
+  <button class="secondary-btn" id="toggle-view-btn">View: Name + Ciphertext</button>
+</div>
 
-    <div class="ステータスバー">
-      <span id="件数表示">データを生成中...</span>
-      <span id="検索時間表示">検索速度: 0.00ミリ秒</span>
-      <span id="ページ表示">1ページ目</span>
-    </div>
+<div class="status-bar">
+  <span id="count-display">Generating data...</span>
+  <span id="search-time-display">Search speed: 0.00 ms</span>
+  <span id="page-display">Page 1</span>
+</div>
 
-    <div class="グリッド" id="一覧グリッド"></div>
+<div class="grid" id="list-grid"></div>
 
-    <div class="ページ送り">
-      <button class="補助ボタン" id="前ページボタン">前のページ</button>
-      <button class="補助ボタン" id="次ページボタン">次のページ</button>
-    </div>
-  </div>
+<div class="pagination">
+  <button class="secondary-btn" id="prev-page-btn">Previous Page</button>
+  <button class="secondary-btn" id="next-page-btn">Next Page</button>
+</div>
 
-  <script src="script.js"></script>
-</body>
+  </div>  <script src="script.js"></script></body>
 </html>
