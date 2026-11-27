@@ -1,0 +1,26 @@
+const prefixes = [
+  "Mochi", "Luna", "Sky", "Momo", "Coco", "Leo", "Barley", "Chestnut", "Choco", "Milk",
+  "Hana", "Max", "Bella", "Charlie", "Lucy", "Cooper", "Daisy", "Milo", "Lily", "Rocky",
+  "Bear", "Molly", "Duke", "Sadie", "Tucker", "Maggie", "Oliver", "Sophie", "Jack", "Chloe",
+  "Toby", "Bailey", "Buster", "Lola", "Jake", "Zoe", "Cody", "Abby", "Shadow", "Ginger",
+  "Maple", "Autumn", "Willow", "Violet", "Clover", "Sunny", "Cosmos", "Hazel", "Fern", "Moss",
+  "Star", "Moon", "Sol", "Cloud", "Breeze", "Rain", "Snow", "Rainbow", "Zephyr", "Echo",
+  "Belle", "Ruby", "Sapphire", "Emerald", "Pearl", "Amber", "Jade", "Coral", "Opal", "Azure",
+  "Biscuit", "Cookie", "Muffin", "Waffle", "Pudding", "Tart", "Candy", "Caramel", "Mocha", "Latte",
+  "Chai", "Cocoa", "Vanilla", "Cinnamon", "Mint", "Basil", "Sage", "Thyme", "Rose", "Jasmine",
+  "Pino", "Noah", "Kai", "Louie", "Jasper", "Alice", "Finn", "Oscar", "Sammy", "Rosie"
+];
+
+const suffixes = [
+  "", "kins", "bean", "pup", "paw", "tail", "whisker", "fluff", "puff", "dash",
+  "snug", "hopper", "bouncer", "pip", "squeak", "purr", "bark", "zoom", "spark", "glow",
+  "heart", "song", "joy", "charm", "spirit", "dream", "wish", "bloom", "leaf", "mist",
+  "frost", "breeze", "brook", "vale", "ridge", "crest", "gleam", "shimmer", "twinkle", "drift"
+];
+
+const rabbitLines = [];
+for (let i = 0; i < 1000; i++) {
+  const name = prefixes[i % prefixes.length] + suffixes[Math.floor(i / prefixes.length)];
+  rabbitLines.push(btoa(`Rabbit:${name}`));
+}
+console.log(rabbitLines.join("\n"));

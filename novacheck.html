@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriScan - French Nutri-Score Product Scanner</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Html5-QRCode for real camera barcode scanning -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        nutri: {
+                            a: '#038141',
+                            b: '#85BB2F',
+                            c: '#FECB02',
+                            d: '#EE8100',
+                            e: '#E63E11',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom animations and scanner styling */
+        @keyframes scanline {
+            0% { top: 10%; }
+            50% { top: 85%; }
+            100% { top: 10%; }
+        }
+        .scanner-laser {
+            position: absolute;
+            left: 5%;
+            right: 5%;
+            height: 3px;
+            background: #10b981;
+            box-shadow: 0 0 12px 3px rgba(16, 185, 129, 0.7);
+            border-radius: 999px;
+            animation: scanline 2.5s infinite ease-in-out;
+            z-index: 20;
+            pointer-events: none;
+        }
+        #reader video {
+            border-radius: 1rem !important;
+            object-fit: cover !important;
+        }
+        #reader__scan_region {
+            border-radius: 1rem !important;
+        }
+        /* Hide default html5-qrcode clutter for cleaner UI */
+        #reader__dashboard_section_csr span,
+        #reader__dashboard_section_swaplink {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="scan-barcode" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-lg tracking-tight text-slate-900 leading-none">NutriScan</h1>
+                    <p class="text-[11px] font-medium text-slate-500 mt-0.5">French Nutri-Score Analyzer</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- Custom Notification Banner (Replaces alert()) -->
+        <div id="toast-banner" class="hidden rounded-2xl p-4 shadow-sm border flex items-start gap-3 transition-all duration-300">
+            <i id="toast-icon" data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5"></i>
+            <div class="flex-1 text-sm font-medium" id="toast-message"></div>
+            <button onclick="hideToast()" class="text-current opacity-60 hover:opacity-100 p-1">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Primary Action Card -->
+        <section class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="p-6 sm:p-8 text-center flex flex-col items-center space-y-5">
+                <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-2xs">
+                    <i data-lucide="scan-barcode" class="w-7 h-7"></i>
+                </div>
+                <div class="space-y-1.5 max-w-md">
+                    <h2 class="font-display font-extrabold text-2xl text-slate-900">Check Any Product</h2>
+                    <p class="text-sm text-slate-500">Scan a barcode to instantly look up its company, ingredients, nutrients, and French Nutri-Score (A–E).</p>
+                </div>
+                
+                <button onclick="openScannerModal()" class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl font-display font-bold text-base bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white shadow-md shadow-emerald-600/20 transition-all">
+                    <i data-lucide="camera" class="w-5 h-5"></i>
+                    <span>Check product</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Scanner Popup Modal -->
+        <div id="scanner-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target === this) closeScannerModal()">
+            <div class="bg-white rounded-3xl shadow-2xl border border-slate-200/80 w-full max-w-md overflow-hidden relative">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <h3 class="font-display font-bold text-base text-slate-900">Scan Product Barcode</h3>
+                    </div>
+                    <button onclick="closeScannerModal()" aria-label="Close scanner" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition-colors">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="p-4 sm:p-5 space-y-4">
+                    <!-- Live Camera Viewport -->
+                    <div class="relative rounded-2xl overflow-hidden bg-slate-900 border-2 border-emerald-500/40 shadow-inner min-h-[260px] flex items-center justify-center">
+                        <div class="scanner-laser"></div>
+                        <div id="reader" class="w-full"></div>
+                        <div id="camera-status" class="hidden absolute inset-0 z-10 flex flex-col items-center justify-center text-center p-4 bg-slate-900/90 text-slate-200 space-y-2">
+                            <i data-lucide="camera-off" class="w-7 h-7 text-amber-400"></i>
+                            <p id="camera-status-text" class="text-xs font-medium max-w-[240px]">Starting camera...</p>
+                        </div>
+                    </div>
+
+                    <!-- 2-Second Timeout Notification -->
+                    <div id="not-scanning-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-3.5 flex items-center justify-between gap-2 transition-all">
+                        <div class="flex items-center gap-2 text-amber-900 text-xs sm:text-sm font-semibold">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                            <span>Not Scanning</span>
+                        </div>
+                        <button onclick="openManualModal()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-[0.98] text-white text-xs font-bold shadow-2xs transition-all shrink-0">
+                            Enter Barcode Manually &gt;
+                        </button>
+                    </div>
+
+                    <p class="text-xs text-center text-slate-500">Center the product barcode inside the frame</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manual Barcode Entry Popup Modal -->
+        <div id="manual-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target === this) closeManualModal()">
+            <div class="bg-white rounded-3xl shadow-2xl border border-slate-200/80 w-full max-w-sm p-6 space-y-4 relative">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-display font-bold text-lg text-slate-900">Enter Barcode Manually</h3>
+                    <button onclick="closeManualModal()" aria-label="Close manual entry" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition-colors">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500">Type the numbers printed below the product's barcode (e.g., 3017620422003).</p>
+                <form onsubmit="handleManualSubmit(event)" class="space-y-3">
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <i data-lucide="barcode" class="w-4 h-4"></i>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="barcode-input" 
+                            inputmode="numeric"
+                            placeholder="e.g., 3017620422003" 
+                            class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                        >
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold text-sm rounded-xl transition-all shadow-sm">
+                        Look Up Product
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading-state" class="hidden bg-white rounded-3xl p-10 border border-slate-200/80 shadow-sm text-center space-y-3">
+            <div class="w-10 h-10 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mx-auto"></div>
+            <p class="font-semibold text-slate-800">Analyzing product nutrition...</p>
+            <p class="text-xs text-slate-500">Fetching French Nutri-Score database records</p>
+        </div>
+
+        <!-- Product Result Popup Modal -->
+        <div id="result-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target === this) closeResultModal()">
+            <section id="result-section" class="bg-white rounded-3xl shadow-2xl border border-slate-200/80 w-full max-w-md max-h-[90vh] overflow-y-auto transition-all relative my-auto">
+                <!-- Close Modal Button -->
+                <button onclick="closeResultModal()" aria-label="Close popup" class="absolute top-4 right-4 z-20 p-2 rounded-xl bg-slate-100/90 hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Compact Popup View: Product Name + Nutri-Score + More Info Button -->
+                <div class="p-6 pt-8 text-center flex flex-col items-center space-y-5">
+                    <div class="space-y-1 px-4">
+                        <span id="product-brand" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Brand Name</span>
+                        <h3 id="product-name" class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 leading-snug">Product Name</h3>
+                    </div>
+
+                    <!-- Official French Nutri-Score Label Widget -->
+                    <div class="inline-flex flex-col items-center bg-white px-4 pt-3 pb-4 rounded-2xl shadow-sm border border-slate-200/90 select-none" aria-label="Nutri-Score Scale">
+                        <span class="font-display font-extrabold text-[11px] tracking-[0.16em] text-slate-600 uppercase mb-2">NUTRI-SCORE</span>
+                        <div class="flex items-center">
+                            <div id="badge-a" class="nutri-pill w-10 h-11 sm:w-11 sm:h-12 rounded-l-2xl bg-nutri-a text-white/75 font-display font-extrabold text-xl flex items-center justify-center transition-all duration-300">A</div>
+                            <div id="badge-b" class="nutri-pill w-10 h-11 sm:w-11 sm:h-12 bg-nutri-b text-white/75 font-display font-extrabold text-xl flex items-center justify-center transition-all duration-300">B</div>
+                            <div id="badge-c" class="nutri-pill w-10 h-11 sm:w-11 sm:h-12 bg-nutri-c text-white/75 font-display font-extrabold text-xl flex items-center justify-center transition-all duration-300">C</div>
+                            <div id="badge-d" class="nutri-pill w-10 h-11 sm:w-11 sm:h-12 bg-nutri-d text-white/75 font-display font-extrabold text-xl flex items-center justify-center transition-all duration-300">D</div>
+                            <div id="badge-e" class="nutri-pill w-10 h-11 sm:w-11 sm:h-12 rounded-r-2xl bg-nutri-e text-white/75 font-display font-extrabold text-xl flex items-center justify-center transition-all duration-300">E</div>
+                        </div>
+                    </div>
+
+                    <!-- Small Unfold Button for More Info -->
+                    <button id="toggle-details-btn" onclick="toggleProductDetails()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition-all active:scale-[0.98]">
+                        <span id="toggle-details-text">More info</span>
+                        <i id="toggle-details-icon" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+                    </button>
+                </div>
+
+                <!-- Unfolded Detailed Nutrition & Product Info -->
+                <div id="extra-details-panel" class="hidden border-t border-slate-100 bg-slate-50/70">
+                    <!-- Product Image, Barcode & Quantity -->
+                    <div class="p-5 border-b border-slate-100 flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-white border border-slate-200/70 p-1.5 flex items-center justify-center shrink-0 overflow-hidden">
+                            <img id="product-image" src="https://placehold.co/200x200/f8fafc/94a3b8?text=Product" alt="Product" class="max-h-full max-w-full object-contain rounded-xl" onerror="this.src='https://placehold.co/200x200/f8fafc/94a3b8?text=No+Image'">
+                        </div>
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white border border-slate-200/80 text-slate-600" id="product-barcode-badge">
+                                Barcode: 0000000000000
+                            </div>
+                            <p id="product-quantity" class="text-xs text-slate-500">Size: --</p>
+                        </div>
+                    </div>
+
+                    <!-- Grade Summary Explanation -->
+                    <div class="p-5 border-b border-slate-100">
+                        <h4 id="grade-headline" class="font-display font-bold text-base text-slate-900">Very Good Nutritional Quality</h4>
+                        <p id="grade-description" class="text-xs text-slate-500 mt-1 leading-relaxed">Balanced nutrients, low in saturated fat, sugar, and salt.</p>
+                    </div>
+
+                    <!-- Ingredients List -->
+                    <div class="p-5 border-b border-slate-100 bg-white space-y-2">
+                        <h4 class="font-display font-bold text-xs uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                            <i data-lucide="list-checks" class="w-3.5 h-3.5 text-emerald-600"></i>
+                            <span>Ingredients</span>
+                        </h4>
+                        <p id="product-ingredients" class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                            Ingredients information not available.
+                        </p>
+                    </div>
+
+                    <!-- Nutritional Breakdown per 100g/100ml -->
+                    <div class="p-5 bg-white space-y-3.5">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-display font-bold text-xs uppercase tracking-wider text-slate-500">Nutrition (per 100g / 100ml)</h4>
+                            <span id="nova-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600">NOVA: --</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5" id="nutrients-grid">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Recent Scans History -->
+        <section id="history-section" class="hidden space-y-3">
+            <div class="flex items-center justify-between px-1">
+                <h3 class="font-display font-bold text-sm uppercase tracking-wider text-slate-500">Recent Scans</h3>
+                <button onclick="clearHistory()" class="text-xs font-medium text-slate-400 hover:text-rose-600 transition-colors">Clear History</button>
+            </div>
+            <div id="history-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- History items injected here -->
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Application State
+        let html5QrCode = null;
+        let isScanning = false;
+        let scanTimeoutId = null;
+        let scanHistory = JSON.parse(localStorage.getItem('nutriscan_history') || '[]');
+
+        // Grade metadata descriptions
+        const GRADE_INFO = {
+            a: { headline: "Very Good Nutritional Quality", desc: "High in beneficial nutrients (fiber, protein, fruits/vegetables) and low in saturated fat, sugar, and salt." },
+            b: { headline: "Good Nutritional Quality", desc: "A healthy everyday choice with a solid nutritional balance." },
+            c: { headline: "Average Nutritional Quality", desc: "Moderate nutritional profile. Best enjoyed in balanced portions." },
+            d: { headline: "Poor Nutritional Quality", desc: "Higher levels of sugar, salt, saturated fat, or calories. Consume in moderation." },
+            e: { headline: "Low Nutritional Quality", desc: "Very high in sugar, salt, saturated fat, or calories. Best saved for occasional treats." }
+        };
+
+        // Initialize history on load
+        renderHistory();
+
+        function showToast(message, type = "error") {
+            const banner = document.getElementById('toast-banner');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+            banner.className = "rounded-2xl p-4 shadow-sm border flex items-start gap-3 transition-all duration-300";
+
+            if (type === "error") {
+                banner.classList.add("bg-rose-50", "border-rose-200", "text-rose-900");
+                iconEl.setAttribute("data-lucide", "alert-circle");
+            } else {
+                banner.classList.add("bg-emerald-50", "border-emerald-200", "text-emerald-900");
+                iconEl.setAttribute("data-lucide", "check-circle-2");
+            }
+            lucide.createIcons();
+            banner.classList.remove("hidden");
+        }
+
+        function hideToast() {
+            document.getElementById('toast-banner').classList.add('hidden');
+        }
+
+        // Open Scanner Modal & Start Camera
+        async function openScannerModal() {
+            hideToast();
+            const modal = document.getElementById('scanner-modal');
+            const notScanningBanner = document.getElementById('not-scanning-banner');
+            const cameraStatus = document.getElementById('camera-status');
+            const cameraStatusText = document.getElementById('camera-status-text');
+
+            modal.classList.remove('hidden');
+            notScanningBanner.classList.add('hidden');
+            cameraStatus.classList.add('hidden');
+
+            // Clear any existing timer and start fresh 2-second timeout
+            if (scanTimeoutId) clearTimeout(scanTimeoutId);
+            scanTimeoutId = setTimeout(() => {
+                if (!modal.classList.contains('hidden')) {
+                    notScanningBanner.classList.remove('hidden');
+                    lucide.createIcons();
+                }
+            }, 2000);
+
+            // Start camera scanner safely
+            try {
+                if (typeof Html5Qrcode === "undefined") {
+                    throw new Error("Scanner library not loaded");
+                }
+
+                if (html5QrCode && isScanning) {
+                    await stopScanner();
+                }
+
+                // Clear reader container before initializing
+                const readerEl = document.getElementById('reader');
+                if (readerEl) readerEl.innerHTML = '';
+
+                html5QrCode = new Html5Qrcode("reader");
+                const config = {
+                    fps: 10,
+                    qrbox: { width: 240, height: 140 },
+                    aspectRatio: 1.333334
+                };
+
+                await html5QrCode.start(
+                    { facingMode: "environment" },
+                    config,
+                    (decodedText) => {
+                        if (decodedText) {
+                            closeScannerModal();
+                            lookupBarcode(decodedText.trim());
+                        }
+                    },
+                    () => {
+                        // Ignore per-frame scan misses
+                    }
+                );
+                isScanning = true;
+            } catch (err) {
+                console.warn("Camera unavailable or blocked:", err);
+                isScanning = false;
+                cameraStatusText.textContent = "Camera unavailable or permission blocked. You can enter the barcode manually below.";
+                cameraStatus.classList.remove('hidden');
+                // Immediately show the manual entry prompt if camera cannot open
+                notScanningBanner.classList.remove('hidden');
+                lucide.createIcons();
+            }
+        }
+
+        async function stopScanner() {
+            if (scanTimeoutId) {
+                clearTimeout(scanTimeoutId);
+                scanTimeoutId = null;
+            }
+            if (html5QrCode) {
+                try {
+                    if (isScanning) {
+                        await html5QrCode.stop();
+                    }
+                    html5QrCode.clear();
+                } catch (e) {
+                    console.warn("Error stopping scanner:", e);
+                } finally {
+                    isScanning = false;
+                    html5QrCode = null;
+                }
+            }
+        }
+
+        async function closeScannerModal() {
+            document.getElementById('scanner-modal').classList.add('hidden');
+            await stopScanner();
+        }
+
+        // Manual Barcode Modal Controls
+        async function openManualModal() {
+            await closeScannerModal();
+            const manualModal = document.getElementById('manual-modal');
+            const input = document.getElementById('barcode-input');
+            manualModal.classList.remove('hidden');
+            input.value = '';
+            setTimeout(() => input.focus(), 50);
+            lucide.createIcons();
+        }
+
+        function closeManualModal() {
+            document.getElementById('manual-modal').classList.add('hidden');
+        }
+
+        function handleManualSubmit(event) {
+            event.preventDefault();
+            const input = document.getElementById('barcode-input');
+            const barcode = input.value.trim().replace(/\s+/g, '');
+            if (!barcode) {
+                showToast("Please enter a valid product barcode.", "error");
+                return;
+            }
+            closeManualModal();
+            lookupBarcode(barcode);
+        }
+
+        // Lookup Product via Open Food Facts API
+        async function lookupBarcode(barcode) {
+            hideToast();
+            const loadingEl = document.getElementById('loading-state');
+            loadingEl.classList.remove('hidden');
+
+            try {
+                const response = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error ${response.status}`);
+                }
+                const data = await response.json();
+                const product = data && data.status === 1 ? data.product : null;
+
+                if (!product) {
+                    loadingEl.classList.add('hidden');
+                    showToast(`No product found for barcode "${barcode}". Please check the barcode and try again.`, "error");
+                    return;
+                }
+
+                loadingEl.classList.add('hidden');
+                displayProductResult(barcode, product);
+            } catch (err) {
+                console.error("Lookup error:", err);
+                loadingEl.classList.add('hidden');
+                showToast("Network error while looking up product. Please check your connection and try again.", "error");
+            }
+        }
+
+        // Compute fallback Nutri-Score grade if missing from API
+        function resolveNutriGrade(product) {
+            const rawGrade = (product.nutriscore_grade || product.nutrition_grades || "").toLowerCase().trim();
+            if (['a', 'b', 'c', 'd', 'e'].includes(rawGrade)) {
+                return rawGrade;
+            }
+            // Fallback estimation from per-100g nutrients
+            const n = product.nutriments || {};
+            const energyKj = Number(n['energy-kj_100g'] || (n['energy-kcal_100g'] ? n['energy-kcal_100g'] * 4.184 : 0));
+            const sugars = Number(n.sugars_100g || 0);
+            const satFat = Number(n['saturated-fat_100g'] || 0);
+            const salt = Number(n.salt_100g || 0);
+            const fiber = Number(n.fiber_100g || 0);
+            const proteins = Number(n.proteins_100g || 0);
+
+            let neg = 0;
+            if (energyKj > 3350) neg += 10; else if (energyKj > 2010) neg += 6; else if (energyKj > 1005) neg += 3;
+            if (sugars > 45) neg += 10; else if (sugars > 22.5) neg += 5; else if (sugars > 9) neg += 2;
+            if (satFat > 10) neg += 10; else if (satFat > 5) neg += 5; else if (satFat > 2) neg += 2;
+            if (salt > 2.25) neg += 10; else if (salt > 1.1) neg += 5; else if (salt > 0.45) neg += 2;
+
+            let pos = 0;
+            if (fiber > 4.7) pos += 5; else if (fiber > 2.8) pos += 3; else if (fiber > 0.9) pos += 1;
+            if (proteins > 8) pos += 5; else if (proteins > 4.8) pos += 3; else if (proteins > 1.6) pos += 1;
+
+            const score = neg - pos;
+            if (score <= -1) return 'a';
+            if (score <= 2) return 'b';
+            if (score <= 10) return 'c';
+            if (score <= 18) return 'd';
+            return 'e';
+        }
+
+        function displayProductResult(barcode, product) {
+            const name = product.product_name || product.product_name_en || "Unknown Product";
+            const brand = product.brands ? product.brands.split(',')[0].trim() : "Unknown Company";
+            const grade = resolveNutriGrade(product);
+            const image = product.image_front_url || product.image_url || "https://placehold.co/200x200/f8fafc/94a3b8?text=Product";
+            const quantity = product.quantity || "Not specified";
+            const ingredients = product.ingredients_text_en || product.ingredients_text || "Ingredients list not provided on packaging.";
+            const nova = product.nova_group ? `Group ${product.nova_group}` : "--";
+            const n = product.nutriments || {};
+
+            // Populate header & basic details
+            document.getElementById('product-brand').textContent = brand;
+            document.getElementById('product-name').textContent = name;
+            document.getElementById('product-image').src = image;
+            document.getElementById('product-barcode-badge').textContent = `Barcode: ${barcode}`;
+            document.getElementById('product-quantity').textContent = `Size: ${quantity}`;
+            document.getElementById('product-ingredients').textContent = ingredients;
+            document.getElementById('nova-badge').textContent = `NOVA: ${nova}`;
+
+            // Highlight active Nutri-Score pill
+            ['a', 'b', 'c', 'd', 'e'].forEach(letter => {
+                const pill = document.getElementById(`badge-${letter}`);
+                if (letter === grade) {
+                    pill.classList.remove('text-white/75', 'w-10', 'h-11', 'sm:w-11', 'sm:h-12', 'text-xl');
+                    pill.classList.add('text-white', 'w-12', 'h-14', 'sm:w-13', 'sm:h-15', 'text-2xl', 'rounded-2xl', 'ring-4', 'ring-white', 'shadow-lg', 'z-10', 'scale-105');
+                } else {
+                    pill.classList.add('text-white/75', 'w-10', 'h-11', 'sm:w-11', 'sm:h-12', 'text-xl');
+                    pill.classList.remove('text-white', 'w-12', 'h-14', 'sm:w-13', 'sm:h-15', 'text-2xl', 'ring-4', 'ring-white', 'shadow-lg', 'z-10', 'scale-105');
+                    if (letter !== 'a') pill.classList.remove('rounded-l-2xl');
+                    if (letter !== 'e') pill.classList.remove('rounded-r-2xl');
+                    if (letter !== 'a' && letter !== 'e') pill.classList.remove('rounded-2xl');
+                }
+            });
+
+            // Grade explanation
+            const info = GRADE_INFO[grade] || GRADE_INFO.c;
+            document.getElementById('grade-headline').textContent = info.headline;
+            document.getElementById('grade-description').textContent = info.desc;
+
+            // Populate nutrition grid
+            const metrics = [
+                { label: "Calories", val: n['energy-kcal_100g'] != null ? `${Math.round(n['energy-kcal_100g'])} kcal` : "--" },
+                { label: "Sugars", val: n.sugars_100g != null ? `${Number(n.sugars_100g).toFixed(1)} g` : "--" },
+                { label: "Saturated Fat", val: n['saturated-fat_100g'] != null ? `${Number(n['saturated-fat_100g']).toFixed(1)} g` : "--" },
+                { label: "Salt", val: n.salt_100g != null ? `${Number(n.salt_100g).toFixed(2)} g` : "--" },
+                { label: "Fiber", val: n.fiber_100g != null ? `${Number(n.fiber_100g).toFixed(1)} g` : "--" },
+                { label: "Protein", val: n.proteins_100g != null ? `${Number(n.proteins_100g).toFixed(1)} g` : "--" }
+            ];
+
+            const grid = document.getElementById('nutrients-grid');
+            grid.innerHTML = metrics.map(m => `
+                <div class="bg-slate-50 border border-slate-100 rounded-2xl p-3 flex flex-col">
+                    <span class="text-[11px] font-medium text-slate-400">${m.label}</span>
+                    <span class="font-display font-bold text-sm text-slate-800 mt-0.5">${m.val}</span>
+                </div>
+            `).join('');
+
+            // Collapse extra details by default
+            const extraPanel = document.getElementById('extra-details-panel');
+            const toggleText = document.getElementById('toggle-details-text');
+            const toggleIcon = document.getElementById('toggle-details-icon');
+            extraPanel.classList.add('hidden');
+            toggleText.textContent = "More info";
+            toggleIcon.style.transform = "rotate(0deg)";
+
+            // Save to history & open modal
+            saveToHistory({ barcode, name, brand, grade });
+            document.getElementById('result-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function toggleProductDetails() {
+            const extraPanel = document.getElementById('extra-details-panel');
+            const toggleText = document.getElementById('toggle-details-text');
+            const toggleIcon = document.getElementById('toggle-details-icon');
+            const isHidden = extraPanel.classList.contains('hidden');
+
+            if (isHidden) {
+                extraPanel.classList.remove('hidden');
+                toggleText.textContent = "Less info";
+                toggleIcon.style.transform = "rotate(180deg)";
+            } else {
+                extraPanel.classList.add('hidden');
+                toggleText.textContent = "More info";
+                toggleIcon.style.transform = "rotate(0deg)";
+            }
+        }
+
+        function closeResultModal() {
+            document.getElementById('result-modal').classList.add('hidden');
+        }
+
+        function saveToHistory(item) {
+            scanHistory = [item, ...scanHistory.filter(h => h.barcode !== item.barcode)].slice(0, 8);
+            localStorage.setItem('nutriscan_history', JSON.stringify(scanHistory));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const section = document.getElementById('history-section');
+            const list = document.getElementById('history-list');
+
+            if (!scanHistory.length) {
+                section.classList.add('hidden');
+                return;
+            }
+
+            section.classList.remove('hidden');
+            const colorMap = {
+                a: 'bg-nutri-a',
+                b: 'bg-nutri-b',
+                c: 'bg-nutri-c',
+                d: 'bg-nutri-d',
+                e: 'bg-nutri-e'
+            };
+
+            list.innerHTML = scanHistory.map(item => `
+                <button onclick="lookupBarcode('${item.barcode}')" class="bg-white hover:bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-left transition-all shadow-2xs">
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 truncate">${item.brand}</p>
+                        <p class="font-display font-bold text-sm text-slate-800 truncate">${item.name}</p>
+                    </div>
+                    <span class="w-8 h-8 rounded-xl ${colorMap[item.grade] || 'bg-slate-400'} text-white font-display font-extrabold text-sm flex items-center justify-center shrink-0 uppercase">
+                        ${item.grade}
+                    </span>
+                </button>
+            `).join('');
+        }
+
+        function clearHistory() {
+            scanHistory = [];
+            localStorage.removeItem('nutriscan_history');
+            renderHistory();
+        }
+    </script>
+</body>
+</html>

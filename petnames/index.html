@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encrypted Pet Name Database (1,000 Cats, Dogs, Rabbits Each)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Encrypted Pet Name Vault</h1>
+        <p class="subtitle">1,000 Cats, 1,000 Dogs, 1,000 Rabbits (3,000 Total • No Numbers • No Duplicates)</p>
+      </div>
+      <button class="download-btn" id="save-btn">Save "petnames" File</button>
+    </header>
+
+<div class="controls">
+  <input type="text" id="search-input" placeholder="Search by name or Base64 ciphertext..." />
+  <select id="type-select">
+    <option value="all">Show All (3,000)</option>
+    <option value="Cat">Cats Only (1,000)</option>
+    <option value="Dog">Dogs Only (1,000)</option>
+    <option value="Rabbit">Rabbits Only (1,000)</option>
+  </select>
+  <button class="secondary-btn" id="toggle-view-btn">View: Name + Ciphertext</button>
+</div>
+
+<div class="status-bar">
+  <span id="count-display">Generating data...</span>
+  <span id="search-time-display">Search speed: 0.00 ms</span>
+  <span id="page-display">Page 1</span>
+</div>
+
+<div class="grid" id="list-grid"></div>
+
+<div class="pagination">
+  <button class="secondary-btn" id="prev-page-btn">Previous Page</button>
+  <button class="secondary-btn" id="next-page-btn">Next Page</button>
+</div>
+
+  </div>  <script src="script.js"></script></body>
+</html>
