@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guest Wi-Fi Access</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Georgia", "Times New Roman", serif;
+      color: #2b231d;
+      overflow: hidden;
+      background-color: #ebe0c9;
+      background-image:
+        radial-gradient(circle at 50% 45%, #f5eedc 0%, #e5d6b8 65%, #d4c09b 100%);
+    }
+
+    /* Subtle unwrinkled paper grain overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.28;
+      background-image: radial-gradient(#8c785c 0.6px, transparent 0.6px);
+      background-size: 14px 14px;
+      z-index: 0;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .portal-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 380px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .header-text {
+      margin-bottom: 28px;
+    }
+
+    .header-text h1 {
+      font-size: 1.75rem;
+      font-weight: normal;
+      letter-spacing: 0.04em;
+      color: #261e18;
+      margin-bottom: 6px;
+    }
+
+    .header-text p {
+      font-size: 0.92rem;
+      color: #5c4d3c;
+      font-style: italic;
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .field-wrap {
+      position: relative;
+      height: 52px;
+      width: 100%;
+    }
+
+    input[type="email"] {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 0 20px;
+      font-family: inherit;
+      font-size: 1rem;
+      color: #261e18;
+      text-align: center;
+    }
+
+    input[type="email"]::placeholder {
+      color: #7d6b56;
+      font-style: italic;
+    }
+
+    .btn-wrap {
+      position: relative;
+      height: 52px;
+      width: 100%;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      color: #f6efe0;
+      transition: opacity 0.2s ease;
+    }
+
+    button[type="submit"]:disabled {
+      cursor: default;
+      opacity: 0.7;
+    }
+
+    .status-msg {
+      margin-top: 14px;
+      min-height: 20px;
+      font-size: 0.88rem;
+      color: #4f3f30;
+    }
+
+    .status-msg.error {
+      color: #8a2c24;
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="inkCanvas"></canvas>
+
+  <main class="portal-container">
+    <div class="header-text">
+      <h1>Guest Wi-Fi</h1>
+      <p>Enter your email address to connect</p>
+    </div>
+
+    <form id="wifiForm" class="form-stack" novalidate>
+      <div class="field-wrap" id="inputTarget">
+        <input type="email" id="emailInput" name="email" placeholder="you@example.com" autocomplete="email" required />
+      </div>
+
+      <div class="btn-wrap" id="buttonTarget">
+        <button type="submit" id="submitBtn">Connect to Wi-Fi</button>
+      </div>
+    </form>
+
+    <div class="status-msg" id="statusMsg"></div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('inkCanvas');
+    const ctx = canvas.getContext('2d');
+    const inputEl = document.getElementById('inputTarget');
+    const buttonEl = document.getElementById('buttonTarget');
+    const form = document.getElementById('wifiForm');
+    const emailInput = document.getElementById('emailInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusMsg = document.getElementById('statusMsg');
+
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+    let particles = [];
+    let dispersed = false;
+
+    const mouse = { x: -9999, y: -9999 };
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        mouse.x = e.touches[0].clientX;
+        mouse.y = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+      mouse.x = -9999;
+      mouse.y = -9999;
+    });
+
+    function spawnFromEdge() {
+      const edge = Math.floor(Math.random() * 4);
+      const pad = 30;
+      if (edge === 0) return { x: Math.random() * width, y: -pad };
+      if (edge === 1) return { x: width + pad, y: Math.random() * height };
+      if (edge === 2) return { x: Math.random() * width, y: height + pad };
+      return { x: -pad, y: Math.random() * height };
+    }
+
+    function buildTargets() {
+      const targets = [];
+
+      // 1. Rounded rectangle outline for the email input field
+      const inRect = inputEl.getBoundingClientRect();
+      const rIn = 12;
+      const stepIn = 4.2;
+
+      for (let x = inRect.left + rIn; x <= inRect.right - rIn; x += stepIn) {
+        targets.push({ x, y: inRect.top, size: 1.65, alpha: 0.85 });
+        targets.push({ x, y: inRect.bottom, size: 1.65, alpha: 0.85 });
+      }
+      for (let y = inRect.top + rIn; y <= inRect.bottom - rIn; y += stepIn) {
+        targets.push({ x: inRect.left, y, size: 1.65, alpha: 0.85 });
+        targets.push({ x: inRect.right, y, size: 1.65, alpha: 0.85 });
+      }
+      const corners = [
+        { cx: inRect.left + rIn, cy: inRect.top + rIn, start: Math.PI, end: 1.5 * Math.PI },
+        { cx: inRect.right - rIn, cy: inRect.top + rIn, start: 1.5 * Math.PI, end: 2 * Math.PI },
+        { cx: inRect.right - rIn, cy: inRect.bottom - rIn, start: 0, end: 0.5 * Math.PI },
+        { cx: inRect.left + rIn, cy: inRect.bottom - rIn, start: 0.5 * Math.PI, end: Math.PI }
+      ];
+      corners.forEach(({ cx, cy, start, end }) => {
+        for (let a = start; a <= end; a += 0.25) {
+          targets.push({
+            x: cx + Math.cos(a) * rIn,
+            y: cy + Math.sin(a) * rIn,
+            size: 1.65,
+            alpha: 0.85
+          });
+        }
+      });
+
+      // 2. Dense ink-dot fill for the submit button
+      const btnRect = buttonEl.getBoundingClientRect();
+      const rBtn = 12;
+      const spacing = 4.6;
+
+      for (let y = btnRect.top + 2; y <= btnRect.bottom - 2; y += spacing) {
+        for (let x = btnRect.left + 2; x <= btnRect.right - 2; x += spacing) {
+          // Check rounded corners
+          const dxLeft = Math.max(0, btnRect.left + rBtn - x);
+          const dxRight = Math.max(0, x - (btnRect.right - rBtn));
+          const dyTop = Math.max(0, btnRect.top + rBtn - y);
+          const dyBottom = Math.max(0, y - (btnRect.bottom - rBtn));
+          const dx = dxLeft || dxRight;
+          const dy = dyTop || dyBottom;
+
+          if (dx * dx + dy * dy <= rBtn * rBtn) {
+            targets.push({
+              x: x + (Math.random() - 0.5) * 1.4,
+              y: y + (Math.random() - 0.5) * 1.4,
+              size: 2.35,
+              alpha: 0.94
+            });
+          }
+        }
+      }
+
+      return targets;
+    }
+
+    function initParticles() {
+      const targets = buildTargets();
+      particles = targets.map((t) => {
+        const start = spawnFromEdge();
+        return {
+          x: start.x,
+          y: start.y,
+          tx: t.x,
+          ty: t.y,
+          vx: 0,
+          vy: 0,
+          size: t.size,
+          alpha: t.alpha,
+          ease: 0.025 + Math.random() * 0.03
+        };
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      if (!dispersed) {
+        const targets = buildTargets();
+        if (targets.length === particles.length) {
+          particles.forEach((p, i) => {
+            p.tx = targets[i].x;
+            p.ty = targets[i].y;
+          });
+        } else {
+          initParticles();
+        }
+      }
+    });
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+
+        if (!dispersed) {
+          const dx = p.tx - p.x;
+          const dy = p.ty - p.y;
+          p.vx += dx * p.ease;
+          p.vy += dy * p.ease;
+
+          // Subtle mouse ripple
+          const mdx = p.x - mouse.x;
+          const mdy = p.y - mouse.y;
+          const dist = Math.hypot(mdx, mdy);
+          if (dist < 65 && dist > 0) {
+            const force = (65 - dist) / 65;
+            p.vx += (mdx / dist) * force * 2.2;
+            p.vy += (mdy / dist) * force * 2.2;
+          }
+
+          p.vx *= 0.78;
+          p.vy *= 0.78;
+          p.x += p.vx;
+          p.y += p.vy;
+        } else {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha *= 0.975;
+        }
+
+        if (p.alpha > 0.02) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(38, 30, 24, ${p.alpha})`;
+          ctx.fill();
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    initParticles();
+    animate();
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = emailInput.value.trim();
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        statusMsg.textContent = 'Please enter a valid email address.';
+        statusMsg.className = 'status-msg error';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Connecting...';
+      statusMsg.textContent = '';
+      statusMsg.className = 'status-msg';
+
+      // Disperse ink dots on success
+      dispersed = true;
+      particles.forEach((p) => {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.5 + Math.random() * 4.5;
+        p.vx = Math.cos(angle) * speed;
+        p.vy = Math.sin(angle) * speed - 1.2;
+      });
+
+      emailInput.disabled = true;
+      submitBtn.textContent = 'Connected';
+      statusMsg.textContent = 'You are now connected to Guest Wi-Fi.';
+    });
+  </script>
+</body>
+
+</html>
