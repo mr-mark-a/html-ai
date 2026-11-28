@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Winter Wonderland — Merry Christmas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Mountains+of+Christmas:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-night: #071418;
+      --bg-pine: #0c2326;
+      --card-bg: rgba(13, 35, 39, 0.72);
+      --card-border: rgba(246, 211, 101, 0.22);
+      --gold: #f6d365;
+      --gold-deep: #d4a13e;
+      --crimson: #c92a2a;
+      --crimson-glow: #ff4d4d;
+      --evergreen: #1b4332;
+      --snow: #f8fafc;
+      --muted: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: var(--snow);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(201, 42, 42, 0.16), transparent 40%),
+        radial-gradient(circle at 80% 20%, rgba(246, 211, 101, 0.12), transparent 45%),
+        linear-gradient(180deg, var(--bg-night) 0%, var(--bg-pine) 60%, #071a16 100%);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Top Controls */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Cinzel', serif;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--snow);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--gold);
+      background: rgba(246, 211, 101, 0.14);
+    }
+
+    .btn.active {
+      background: linear-gradient(135deg, var(--crimson), #9b1c1c);
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(201, 42, 42, 0.45);
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 20px 12px 40px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(246, 211, 101, 0.12);
+      border: 1px solid rgba(246, 211, 101, 0.3);
+      color: var(--gold);
+      font-size: 0.82rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: clamp(3rem, 7vw, 5.2rem);
+      line-height: 1.05;
+      background: linear-gradient(180deg, #fff8dc 0%, var(--gold) 65%, var(--gold-deep) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 24px rgba(246, 211, 101, 0.25));
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      max-width: 600px;
+      margin: 0 auto 30px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    /* Countdown */
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(72px, 120px));
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .time-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px 10px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .time-val {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+
+    .time-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Main Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 24px;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 840px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 26px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+    }
+
+    .card h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.35rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .card-sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    /* Interactive Tree */
+    .tree-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0;
+    }
+
+    .tree-svg {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.45));
+      cursor: pointer;
+    }
+
+    .star {
+      transition: transform 0.3s ease, filter 0.3s ease;
+      transform-origin: 150px 32px;
+    }
+
+    .tree-svg:hover .star {
+      transform: scale(1.12) rotate(6deg);
+    }
+
+    .bulb {
+      transition: opacity 0.3s ease, fill 0.3s ease;
+    }
+
+    .tree-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    /* Gift Unwrapper */
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .gift-box {
+      background: linear-gradient(145deg, rgba(201, 42, 42, 0.28), rgba(120, 20, 20, 0.45));
+      border: 1px solid rgba(246, 211, 101, 0.28);
+      border-radius: 16px;
+      padding: 18px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      user-select: none;
+    }
+
+    .gift-box:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 22px rgba(201, 42, 42, 0.3);
+    }
+
+    .gift-box.opened {
+      background: linear-gradient(145deg, rgba(27, 67, 50, 0.55), rgba(13, 35, 39, 0.75));
+      border-color: var(--gold);
+    }
+
+    .gift-emoji {
+      font-size: 2rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .gift-text {
+      font-size: 0.82rem;
+      color: var(--snow);
+      font-weight: 500;
+    }
+
+    /* Greeting Card Maker */
+    .wish-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(246, 211, 101, 0.25);
+      background: rgba(7, 20, 24, 0.65);
+      color: var(--snow);
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--gold);
+    }
+
+    .wish-preview {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(246, 211, 101, 0.08);
+      border: 1px dashed rgba(246, 211, 101, 0.35);
+      font-size: 0.95rem;
+      color: #fff8dc;
+      min-height: 68px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 44px;
+      color: rgba(203, 213, 225, 0.65);
+      font-size: 0.85rem;
+    }
+
+    /* Language Selection Overlay */
+    #lang-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(7, 20, 24, 0.86);
+      backdrop-filter: blur(14px);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #lang-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .lang-modal {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 36px 30px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .lang-modal h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.5rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .lang-modal p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 24px;
+    }
+
+    .lang-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .lang-btn {
+      flex: 1 1 140px;
+      justify-content: center;
+      padding: 13px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <div id="lang-overlay" role="dialog" aria-modal="true" aria-label="Language selection">
+    <div class="lang-modal">
+      <h2>❄️ Choose Language / Выберите язык</h2>
+      <p>Select your language to enter &amp; start the music.<br />Выберите язык, чтобы войти и включить музыку.</p>
+      <div class="lang-buttons">
+        <button class="btn active lang-btn" type="button" data-choose-lang="en">🇬🇧 English</button>
+        <button class="btn active lang-btn" type="button" data-choose-lang="ru">🇷🇺 Русский</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <header class="top-bar">
+      <div class="brand" id="brand-text">❄️ North Pole Express</div>
+      <div class="controls">
+        <button id="lang-switch" class="btn" type="button">🌐 EN / RU</button>
+      </div>
+      <audio id="bg-music" src="Background-play.mp3" autoplay loop preload="auto"></audio>
+    </header>
+
+    <section class="hero">
+      <div class="hero-badge">Season of Wonder &amp; Warmth</div>
+      <h1>Merry Christmas!</h1>
+      <p>May your days be merry, your cocoa stay warm, and your winter nights sparkle with quiet magic.</p>
+
+      <div class="countdown" aria-label="Countdown to Christmas">
+        <div class="time-box">
+          <div class="time-val" id="cd-days">00</div>
+          <div class="time-label">Days</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="cd-hours">00</div>
+          <div class="time-label">Hours</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="cd-mins">00</div>
+          <div class="time-label">Minutes</div>
+        </div>
+        <div class="time-box">
+          <div class="time-val" id="cd-secs">00</div>
+          <div class="time-label">Seconds</div>
+        </div>
+      </div>
+    </section>
+
+    <main class="grid">
+      <!-- Left: Interactive Tree -->
+      <section class="card">
+        <h2>Trim the Tree</h2>
+        <p class="card-sub">Click the tree or use the buttons below to change the holiday lights.</p>
+
+        <div class="tree-stage">
+          <svg id="tree-svg" class="tree-svg" viewBox="0 0 300 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive Christmas Tree">
+            <!-- Trunk -->
+            <rect x="132" y="295" width="36" height="45" rx="6" fill="#5c3a21" />
+            <!-- Tree Layers -->
+            <polygon points="150,45 75,145 225,145" fill="#1b4332" />
+            <polygon points="150,105 55,220 245,220" fill="#163a2b" />
+            <polygon points="150,170 35,300 265,300" fill="#112e22" />
+            <!-- Star -->
+            <polygon class="star" points="150,12 157,28 175,28 161,38 166,55 150,45 134,55 139,38 125,28 143,28" fill="#f6d365" />
+            <!-- Fairy Lights -->
+            <g id="tree-lights">
+              <circle class="bulb" cx="150" cy="85" r="6" fill="#ff4d4d" />
+              <circle class="bulb" cx="122" cy="122" r="6" fill="#f6d365" />
+              <circle class="bulb" cx="176" cy="126" r="6" fill="#4dabf7" />
+              <circle class="bulb" cx="105" cy="175" r="6.5" fill="#f6d365" />
+              <circle class="bulb" cx="152" cy="165" r="6.5" fill="#ff4d4d" />
+              <circle class="bulb" cx="195" cy="182" r="6.5" fill="#69db7c" />
+              <circle class="bulb" cx="85" cy="245" r="7" fill="#4dabf7" />
+              <circle class="bulb" cx="135" cy="235" r="7" fill="#ff4d4d" />
+              <circle class="bulb" cx="180" cy="252" r="7" fill="#f6d365" />
+              <circle class="bulb" cx="222" cy="272" r="7" fill="#69db7c" />
+              <circle class="bulb" cx="115" cy="280" r="7" fill="#f6d365" />
+            </g>
+          </svg>
+
+          <div class="tree-controls">
+            <button id="lights-mode" class="btn active" type="button">✨ Mode: Twinkle</button>
+            <button id="lights-palette" class="btn" type="button">🎨 Palette: Classic</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Greeting -->
+      <section class="card">
+        <h2>Send a Quick Greeting</h2>
+        <p class="card-sub">Personalize a festive note to share.</p>
+        <div class="wish-form">
+          <input id="recipient-input" class="input" type="text" placeholder="Friend's name (e.g. Alex)" maxlength="40" />
+          <select id="gender-input" class="input" aria-label="Gender">
+            <option value="neutral">Gender: Neutral</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+          <input id="email-input" class="input" type="email" placeholder="Recipient's email (e.g. alex@example.com)" maxlength="80" />
+          <input id="note-input" class="input" type="text" placeholder="Your holiday message..." maxlength="140" />
+          <button id="send-btn" class="btn active" type="button" style="justify-content: center;">✉️ Send Greeting</button>
+        </div>
+        <div class="wish-preview" id="wish-preview">
+          Dear Friend, wishing you a Merry Christmas filled with warmth, laughter, and bright lights! 🎄✨
+        </div>
+        <div id="send-status" style="margin-top: 10px; font-size: 0.88rem; color: var(--gold);"></div>
+        <div id="sent-list" style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 150px; overflow-y: auto;"></div>
+      </section>
+    </main>
+
+    <footer>
+      Made with holiday cheer 🎄 • Wishing you peace &amp; joy
+    </footer>
+  </div>
+
+  <script>
+    // 1. Falling Snow Canvas
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let snowEnabled = true;
+    let flakes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function createFlakes(count = 110) {
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 3 + 1.2,
+        speedY: Math.random() * 1.1 + 0.4,
+        speedX: Math.random() * 0.6 - 0.3,
+        opacity: Math.random() * 0.65 + 0.25
+      }));
+    }
+    createFlakes();
+
+    function animateSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(248, 250, 252, ${f.opacity})`;
+        ctx.fill();
+
+        f.y += f.speedY;
+        f.x += f.speedX;
+
+        if (f.y > canvas.height) {
+          f.y = -5;
+          f.x = Math.random() * canvas.width;
+        }
+        if (f.x > canvas.width) f.x = 0;
+        if (f.x < 0) f.x = canvas.width;
+      }
+      requestAnimationFrame(animateSnow);
+    }
+    animateSnow();
+
+    // 2. Christmas Countdown
+    function updateCountdown() {
+      const now = new Date();
+      let year = now.getFullYear();
+      let christmas = new Date(year, 11, 25, 0, 0, 0);
+      if (now > christmas) {
+        christmas = new Date(year + 1, 11, 25, 0, 0, 0);
+      }
+      const diff = christmas - now;
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // 3. Interactive Tree Lights
+    const bulbs = Array.from(document.querySelectorAll('.bulb'));
+    const palettes = {
+      Classic: ['#ff4d4d', '#f6d365', '#4dabf7', '#69db7c'],
+      WarmGold: ['#fff3bf', '#f6d365', '#ffd43b', '#fab005'],
+      Frost: ['#e7f5ff', '#74c0fc', '#a5f3fc', '#ffffff']
+    };
+    const paletteNames = Object.keys(palettes);
+    let paletteIndex = 0;
+    let twinkleOn = true;
+
+    function applyPalette() {
+      const colors = palettes[paletteNames[paletteIndex]];
+      bulbs.forEach((b, i) => {
+        b.setAttribute('fill', colors[i % colors.length]);
+      });
+      document.getElementById('lights-palette').textContent = `🎨 Palette: ${paletteNames[paletteIndex]}`;
+    }
+
+    setInterval(() => {
+      if (!twinkleOn) {
+        bulbs.forEach(b => (b.style.opacity = '1'));
+        return;
+      }
+      bulbs.forEach((b, i) => {
+        b.style.opacity = Math.random() > 0.35 || i % 2 === 0 ? '1' : '0.35';
+      });
+    }, 550);
+
+    document.getElementById('lights-mode').addEventListener('click', (e) => {
+      twinkleOn = !twinkleOn;
+      e.target.textContent = twinkleOn ? '✨ Mode: Twinkle' : '✨ Mode: Steady';
+      e.target.classList.toggle('active', twinkleOn);
+    });
+
+    document.getElementById('lights-palette').addEventListener('click', () => {
+      paletteIndex = (paletteIndex + 1) % paletteNames.length;
+      applyPalette();
+    });
+
+    document.getElementById('tree-svg').addEventListener('click', () => {
+      paletteIndex = (paletteIndex + 1) % paletteNames.length;
+      applyPalette();
+    });
+
+    // 4. Greeting Card Live Preview & Internal Send
+    const recipientInput = document.getElementById('recipient-input');
+    const genderInput = document.getElementById('gender-input');
+    const emailInput = document.getElementById('email-input');
+    const noteInput = document.getElementById('note-input');
+    const sendBtn = document.getElementById('send-btn');
+    const sendStatus = document.getElementById('send-status');
+    const sentList = document.getElementById('sent-list');
+    const wishPreview = document.getElementById('wish-preview');
+
+    recipientInput.addEventListener('input', updateWish);
+    genderInput.addEventListener('change', updateWish);
+    noteInput.addEventListener('input', updateWish);
+
+    function renderSentMessages() {
+      const saved = JSON.parse(localStorage.getItem('christmas_sent_messages') || '[]');
+      sentList.innerHTML = '';
+      saved.slice(0, 5).forEach((item) => {
+        const div = document.createElement('div');
+        div.style.cssText = 'padding: 8px 12px; border-radius: 10px; background: rgba(7, 20, 24, 0.55); border: 1px solid rgba(246, 211, 101, 0.2); font-size: 0.82rem; color: var(--muted);';
+        div.textContent = `✉️ ${item.email}: ${item.message}`;
+        sentList.appendChild(div);
+      });
+    }
+    renderSentMessages();
+
+    sendBtn.addEventListener('click', () => {
+      const t = i18n[currentLang];
+      const email = emailInput.value.trim();
+      if (!email || !email.includes('@')) {
+        sendStatus.textContent = t.invalidEmail;
+        return;
+      }
+      const subject = currentLang === 'ru' ? 'Счастливого Рождества! 🎄' : 'Merry Christmas! 🎄';
+      const body = wishPreview.textContent;
+      window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+      const saved = JSON.parse(localStorage.getItem('christmas_sent_messages') || '[]');
+      saved.unshift({ email, message: body, time: new Date().toLocaleTimeString() });
+      localStorage.setItem('christmas_sent_messages', JSON.stringify(saved));
+      renderSentMessages();
+      sendStatus.textContent = `${t.sentSuccess} ${email}`;
+      emailInput.value = '';
+    });
+
+    // 6. Background Music & Language Selection (EN / RU)
+    const bgMusic = document.getElementById('bg-music');
+    const langOverlay = document.getElementById('lang-overlay');
+    const langSwitch = document.getElementById('lang-switch');
+    let currentLang = 'en';
+
+    const i18n = {
+      en: {
+        brand: '❄️ North Pole Express',
+        badge: 'Season of Wonder & Warmth',
+        title: 'Merry Christmas!',
+        subtitle: 'May your days be merry, your cocoa stay warm, and your winter nights sparkle with quiet magic.',
+        days: 'Days',
+        hours: 'Hours',
+        mins: 'Minutes',
+        secs: 'Seconds',
+        treeTitle: 'Trim the Tree',
+        treeSub: 'Click the tree or use the buttons below to change the holiday lights.',
+        modeTwinkle: '✨ Mode: Twinkle',
+        modeSteady: '✨ Mode: Steady',
+        paletteLabel: '🎨 Palette:',
+        giftsTitle: 'Unwrap a Holiday Wish',
+        giftsSub: 'Tap each gift box to reveal a cozy seasonal surprise.',
+        tapToOpen: 'Tap to Open',
+        wishes: [
+          '☕ Unlimited hot cocoa with extra marshmallows!',
+          '❄️ A peaceful snow day with zero alarms.',
+          '🍪 Freshly baked gingerbread & warm memories.'
+        ],
+        greetingTitle: 'Send a Quick Greeting',
+        greetingSub: 'Personalize a festive note to share.',
+        namePlaceholder: "Friend's name (e.g. Alex)",
+        emailPlaceholder: "Recipient's email (e.g. alex@example.com)",
+        notePlaceholder: 'Your holiday message...',
+        genderNeutral: 'Gender: Neutral',
+        genderMale: 'Male',
+        genderFemale: 'Female',
+        sendBtn: '✉️ Send Greeting',
+        invalidEmail: 'Please enter a valid email address.',
+        sentSuccess: '✅ Saved & sent internally to',
+        defaultName: { neutral: 'Friend', male: 'Friend', female: 'Friend' },
+        defaultNote: 'wishing you a Merry Christmas filled with warmth, laughter, and bright lights!',
+        greetingPrefix: { neutral: 'Dear', male: 'Dear', female: 'Dear' },
+        footer: 'Made with holiday cheer 🎄 • Wishing you peace & joy'
+      },
+      ru: {
+        brand: '❄️ Северный Экспресс',
+        badge: 'Время чудес и тепла',
+        title: 'Счастливого Рождества!',
+        subtitle: 'Пусть ваши дни будут радостными, какао — горячим, а зимние вечера сияют тихим волшебством.',
+        days: 'Дней',
+        hours: 'Часов',
+        mins: 'Минут',
+        secs: 'Секунд',
+        treeTitle: 'Наряди ёлку',
+        treeSub: 'Нажмите на ёлку или кнопки ниже, чтобы изменить огни гирлянды.',
+        modeTwinkle: '✨ Режим: Мерцание',
+        modeSteady: '✨ Режим: Ровный свет',
+        paletteLabel: '🎨 Палитра:',
+        giftsTitle: 'Открой праздничное пожелание',
+        giftsSub: 'Нажмите на каждый подарок, чтобы увидеть тёплый сюрприз.',
+        tapToOpen: 'Нажми, чтобы открыть',
+        wishes: [
+          '☕ Бесконечный горячий какао с маршмеллоу!',
+          '❄️ Спокойный снежный день без будильников.',
+          '🍪 Свежие имбирные пряники и тёплые воспоминания.'
+        ],
+        greetingTitle: 'Отправить поздравление',
+        greetingSub: 'Напишите персональную праздничную открытку.',
+        namePlaceholder: 'Имя друга (например, Саша)',
+        emailPlaceholder: 'Email получателя (например, sasha@example.com)',
+        notePlaceholder: 'Ваше поздравление...',
+        genderNeutral: 'Пол: Не указан',
+        genderMale: 'Мужской',
+        genderFemale: 'Женский',
+        sendBtn: '✉️ Отправить',
+        invalidEmail: 'Пожалуйста, введите корректный email.',
+        sentSuccess: '✅ Сохранено и отправлено на',
+        defaultName: { neutral: 'Друг', male: 'Друг', female: 'Подруга' },
+        defaultNote: 'желаю тебе счастливого Рождества, тепла, смеха и ярких огней!',
+        greetingPrefix: { neutral: 'Дорогой(ая)', male: 'Дорогой', female: 'Дорогая' },
+        footer: 'Сделано с праздничным настроением 🎄 • Мира и радости'
+      }
+    };
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const t = i18n[lang];
+      document.documentElement.lang = lang;
+      document.getElementById('brand-text').textContent = t.brand;
+      document.querySelector('.hero-badge').textContent = t.badge;
+      document.querySelector('.hero h1').textContent = t.title;
+      document.querySelector('.hero p').textContent = t.subtitle;
+
+      const labels = document.querySelectorAll('.time-label');
+      labels[0].textContent = t.days;
+      labels[1].textContent = t.hours;
+      labels[2].textContent = t.mins;
+      labels[3].textContent = t.secs;
+
+      const cards = document.querySelectorAll('main .card');
+      cards[0].querySelector('h2').textContent = t.treeTitle;
+      cards[0].querySelector('.card-sub').textContent = t.treeSub;
+      document.getElementById('lights-mode').textContent = twinkleOn ? t.modeTwinkle : t.modeSteady;
+      document.getElementById('lights-palette').textContent = `${t.paletteLabel} ${paletteNames[paletteIndex]}`;
+
+      const rightHeading = cards[1].querySelector('h2');
+      const rightSub = cards[1].querySelector('.card-sub');
+      rightHeading.textContent = t.greetingTitle;
+      rightSub.textContent = t.greetingSub;
+
+      recipientInput.placeholder = t.namePlaceholder;
+      emailInput.placeholder = t.emailPlaceholder;
+      noteInput.placeholder = t.notePlaceholder;
+      genderInput.options[0].textContent = t.genderNeutral;
+      genderInput.options[1].textContent = t.genderMale;
+      genderInput.options[2].textContent = t.genderFemale;
+      sendBtn.textContent = t.sendBtn;
+      updateWish();
+      document.querySelector('footer').textContent = t.footer;
+    }
+
+    function updateWish() {
+      const t = i18n[currentLang];
+      const gender = genderInput.value;
+      const name = recipientInput.value.trim() || t.defaultName[gender] || t.defaultName.neutral;
+      const note = noteInput.value.trim() || t.defaultNote;
+      const prefix = t.greetingPrefix[gender] || t.greetingPrefix.neutral;
+      wishPreview.textContent = `${prefix} ${name}, ${note} 🎄✨`;
+    }
+
+    function ensureMusicPlaying() {
+      if (bgMusic.paused) {
+        bgMusic.play().catch(() => {});
+      }
+    }
+
+    document.querySelectorAll('[data-choose-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyLanguage(btn.dataset.chooseLang);
+        langOverlay.classList.add('hidden');
+        ensureMusicPlaying();
+      });
+    });
+
+    langSwitch.addEventListener('click', () => {
+      applyLanguage(currentLang === 'en' ? 'ru' : 'en');
+      ensureMusicPlaying();
+    });
+  </script>
+</body>
+</html>
