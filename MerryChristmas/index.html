@@ -117,6 +117,59 @@
             box-shadow: 0 0 18px rgba(201, 42, 42, 0.45);
         }
 
+        .music-dropdown {
+            position: relative;
+        }
+
+        .music-popup {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 270px;
+            background: rgba(10, 28, 32, 0.95);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 6px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(14px);
+            z-index: 30;
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .music-popup.open {
+            display: flex;
+        }
+
+        .music-option {
+            appearance: none;
+            border: none;
+            background: transparent;
+            color: var(--snow);
+            text-align: left;
+            padding: 9px 12px;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .music-option:hover {
+            background: rgba(246, 211, 101, 0.14);
+        }
+
+        .music-option.active {
+            background: rgba(201, 42, 42, 0.35);
+            color: var(--gold);
+            font-weight: 600;
+        }
+
         /* Hero */
         .hero {
             text-align: center;
@@ -424,9 +477,14 @@
         <header class="top-bar">
             <div class="brand" id="brand-text">❄️ North Pole Express</div>
             <div class="controls">
+                <div class="music-dropdown">
+                    <button id="music-switch" class="btn" type="button" aria-haspopup="listbox" aria-expanded="false">🎵 December Dream ▾</button>
+                    <div id="music-popup" class="music-popup" role="listbox" aria-label="Select music"></div>
+                </div>
                 <button id="lang-switch" class="btn" type="button">🌐 EN / RU</button>
             </div>
             <audio id="bg-music" src="Background-play.mp3" autoplay loop preload="auto"></audio>
+            <div id="yt-player-wrap" style="position:fixed;bottom:16px;right:16px;z-index:40;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.6);border:1px solid var(--card-border);display:none;"></div>
         </header>
 
         <section class="hero">
@@ -733,6 +791,8 @@
                 defaultName: { neutral: 'Friend', male: 'Friend', female: 'Friend' },
                 defaultNote: 'wishing you a Merry Christmas filled with warmth, laughter, and bright lights!',
                 greetingPrefix: { neutral: 'Dear', male: 'Dear', female: 'Dear' },
+                musicLocal: '🎵 Music: Local',
+                musicYt: '🎵 Music: YouTube',
                 footer: 'Made with holiday cheer 🎄 • Wishing you peace & joy'
             },
             ru: {
@@ -771,6 +831,8 @@
                 defaultName: { neutral: 'Друг', male: 'Друг', female: 'Подруга' },
                 defaultNote: 'желаю тебе счастливого Рождества, тепла, смеха и ярких огней!',
                 greetingPrefix: { neutral: 'Дорогой(ая)', male: 'Дорогой', female: 'Дорогая' },
+                musicLocal: '🎵 Музыка: Локальная',
+                musicYt: '🎵 Музыка: YouTube',
                 footer: 'Сделано с праздничным настроением 🎄 • Мира и радости'
             }
         };
@@ -809,6 +871,7 @@
             genderInput.options[2].textContent = t.genderFemale;
             sendBtn.textContent = t.sendBtn;
             updateWish();
+            updateMusicButton();
             document.querySelector('footer').textContent = t.footer;
         }
 
@@ -821,11 +884,82 @@
             wishPreview.textContent = `${prefix} ${name}, ${note} 🎄✨`;
         }
 
+        const TRACKS = [
+            { id: 'local', name: 'December Dream', type: 'local' },
+            { id: 'aAkMkVFwAoo', name: 'All I Want for Christmas Is You', type: 'youtube' },
+            { id: 'GJvGf_ifiKw', name: 'Last Christmas', type: 'youtube' },
+            { id: 'cbZTfrhcamA', name: "It's the Most Wonderful Time of the Year", type: 'youtube' },
+            { id: 'N8NcQzMQN_U', name: 'Feliz Navidad', type: 'youtube' },
+            { id: 'PhKVSZsRxQM', name: 'This Christmas', type: 'youtube' }
+        ];
+
+        let currentTrack = TRACKS[0];
+        const musicSwitch = document.getElementById('music-switch');
+        const musicPopup = document.getElementById('music-popup');
+        const ytPlayerWrap = document.getElementById('yt-player-wrap');
+
+        function renderMusicPopup() {
+            musicPopup.innerHTML = '';
+            TRACKS.forEach((track) => {
+                const option = document.createElement('button');
+                option.type = 'button';
+                option.className = 'music-option' + (track.id === currentTrack.id ? ' active' : '');
+                option.setAttribute('role', 'option');
+                option.setAttribute('aria-selected', track.id === currentTrack.id ? 'true' : 'false');
+                option.innerHTML = `<span>${track.name}</span><span>${track.id === currentTrack.id ? '♪' : ''}</span>`;
+                option.addEventListener('click', () => {
+                    selectTrack(track);
+                    closeMusicPopup();
+                });
+                musicPopup.appendChild(option);
+            });
+        }
+
+        function updateMusicButton() {
+            musicSwitch.textContent = `🎵 ${currentTrack.name} ▾`;
+            musicSwitch.classList.toggle('active', currentTrack.type === 'youtube');
+            renderMusicPopup();
+        }
+
+        function selectTrack(track) {
+            currentTrack = track;
+            if (track.type === 'youtube') {
+                bgMusic.pause();
+                const embedUrl = `https://www.youtube.com/embed/${track.id}?autoplay=1&loop=1&playlist=${track.id}&playsinline=1`;
+                ytPlayerWrap.style.display = 'block';
+                ytPlayerWrap.innerHTML = `<iframe width="280" height="158" src="${embedUrl}" title="${track.name}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+            } else {
+                ytPlayerWrap.style.display = 'none';
+                ytPlayerWrap.innerHTML = '';
+                bgMusic.play().catch(() => { });
+            }
+            updateMusicButton();
+        }
+
+        function closeMusicPopup() {
+            musicPopup.classList.remove('open');
+            musicSwitch.setAttribute('aria-expanded', 'false');
+        }
+
         function ensureMusicPlaying() {
-            if (bgMusic.paused) {
+            if (currentTrack.type === 'local' && bgMusic.paused) {
                 bgMusic.play().catch(() => { });
             }
         }
+
+        musicSwitch.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = musicPopup.classList.toggle('open');
+            musicSwitch.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!musicPopup.contains(e.target) && e.target !== musicSwitch) {
+                closeMusicPopup();
+            }
+        });
+
+        renderMusicPopup();
 
         document.querySelectorAll('[data-choose-lang]').forEach((btn) => {
             btn.addEventListener('click', () => {
