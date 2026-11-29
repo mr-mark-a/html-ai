@@ -117,6 +117,12 @@
             box-shadow: 0 0 18px rgba(201, 42, 42, 0.45);
         }
 
+        img[src^="assets/"],
+        image[href^="assets/"] {
+            mix-blend-mode: multiply;
+            filter: brightness(1.35) saturate(1.2);
+        }
+
         .music-dropdown {
             position: relative;
         }
@@ -477,14 +483,9 @@
         <header class="top-bar">
             <div class="brand" id="brand-text">❄️ North Pole Express</div>
             <div class="controls">
-                <div class="music-dropdown">
-                    <button id="music-switch" class="btn" type="button" aria-haspopup="listbox" aria-expanded="false">🎵 December Dream ▾</button>
-                    <div id="music-popup" class="music-popup" role="listbox" aria-label="Select music"></div>
-                </div>
                 <button id="lang-switch" class="btn" type="button">🌐 EN / RU</button>
             </div>
             <audio id="bg-music" src="Background-play.mp3" autoplay loop preload="auto"></audio>
-            <div id="yt-player-wrap" style="position:fixed;bottom:16px;right:16px;z-index:40;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.6);border:1px solid var(--card-border);display:none;"></div>
         </header>
 
         <section class="hero">
@@ -516,7 +517,7 @@
             <!-- Left: Interactive Tree -->
             <section class="card">
                 <h2>Trim the Tree</h2>
-                <p class="card-sub">Click the tree or use the buttons below to change the holiday lights.</p>
+                <p class="card-sub">Tap the tree to hang ornaments, or click the top for a star.</p>
 
                 <div class="tree-stage">
                     <svg id="tree-svg" class="tree-svg" viewBox="0 0 300 360" xmlns="http://www.w3.org/2000/svg"
@@ -528,9 +529,7 @@
                         <polygon points="150,105 55,220 245,220" fill="#163a2b" />
                         <polygon points="150,170 35,300 265,300" fill="#112e22" />
                         <!-- Star -->
-                        <polygon class="star"
-                            points="150,12 157,28 175,28 161,38 166,55 150,45 134,55 139,38 125,28 143,28"
-                            fill="#f6d365" />
+                        <image id="tree-star" x="122" y="2" width="56" height="56" style="display:none;pointer-events:none;" />
                         <!-- Fairy Lights -->
                         <g id="tree-lights">
                             <circle class="bulb" cx="150" cy="85" r="6" fill="#ff4d4d" />
@@ -545,12 +544,8 @@
                             <circle class="bulb" cx="222" cy="272" r="7" fill="#69db7c" />
                             <circle class="bulb" cx="115" cy="280" r="7" fill="#f6d365" />
                         </g>
+                        <g id="tree-ornaments"></g>
                     </svg>
-
-                    <div class="tree-controls">
-                        <button id="lights-mode" class="btn active" type="button">✨ Mode: Twinkle</button>
-                        <button id="lights-palette" class="btn" type="button">🎨 Palette: Classic</button>
-                    </div>
                 </div>
             </section>
 
@@ -658,49 +653,47 @@
         updateCountdown();
         setInterval(updateCountdown, 1000);
 
-        // 3. Interactive Tree Lights
+        // 3. Interactive Tree Lights (Always Twinkle & Classic) & Ornaments
         const bulbs = Array.from(document.querySelectorAll('.bulb'));
-        const palettes = {
-            Classic: ['#ff4d4d', '#f6d365', '#4dabf7', '#69db7c'],
-            WarmGold: ['#fff3bf', '#f6d365', '#ffd43b', '#fab005'],
-            Frost: ['#e7f5ff', '#74c0fc', '#a5f3fc', '#ffffff']
-        };
-        const paletteNames = Object.keys(palettes);
-        let paletteIndex = 0;
-        let twinkleOn = true;
-
-        function applyPalette() {
-            const colors = palettes[paletteNames[paletteIndex]];
-            bulbs.forEach((b, i) => {
-                b.setAttribute('fill', colors[i % colors.length]);
-            });
-            document.getElementById('lights-palette').textContent = `🎨 Palette: ${paletteNames[paletteIndex]}`;
-        }
+        const classicColors = ['#ff4d4d', '#f6d365', '#4dabf7', '#69db7c'];
+        bulbs.forEach((b, i) => b.setAttribute('fill', classicColors[i % classicColors.length]));
 
         setInterval(() => {
-            if (!twinkleOn) {
-                bulbs.forEach(b => (b.style.opacity = '1'));
-                return;
-            }
             bulbs.forEach((b, i) => {
                 b.style.opacity = Math.random() > 0.35 || i % 2 === 0 ? '1' : '0.35';
             });
         }, 550);
 
-        document.getElementById('lights-mode').addEventListener('click', (e) => {
-            twinkleOn = !twinkleOn;
-            e.target.textContent = twinkleOn ? '✨ Mode: Twinkle' : '✨ Mode: Steady';
-            e.target.classList.toggle('active', twinkleOn);
-        });
+        const treeSvg = document.getElementById('tree-svg');
+        const treeStar = document.getElementById('tree-star');
+        const treeOrnaments = document.getElementById('tree-ornaments');
+        let starVisible = false;
+        const ornamentSprites = Array.from({ length: 10 }, (_, i) => `assets/${i + 1}.JPG`);
 
-        document.getElementById('lights-palette').addEventListener('click', () => {
-            paletteIndex = (paletteIndex + 1) % paletteNames.length;
-            applyPalette();
-        });
+        treeStar.setAttribute('href', 'assets/star.png');
 
-        document.getElementById('tree-svg').addEventListener('click', () => {
-            paletteIndex = (paletteIndex + 1) % paletteNames.length;
-            applyPalette();
+        treeSvg.addEventListener('click', (e) => {
+            const pt = treeSvg.createSVGPoint();
+            pt.x = e.clientX;
+            pt.y = e.clientY;
+            const svgPt = pt.matrixTransform(treeSvg.getScreenCTM().inverse());
+
+            if (svgPt.y < 65) {
+                starVisible = !starVisible;
+                treeStar.style.display = starVisible ? 'block' : 'none';
+                return;
+            }
+
+            const sprite = ornamentSprites[Math.floor(Math.random() * ornamentSprites.length)];
+            const size = 28;
+            const imgEl = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+            imgEl.setAttribute('href', sprite);
+            imgEl.setAttribute('x', svgPt.x - size / 2);
+            imgEl.setAttribute('y', svgPt.y - size / 2);
+            imgEl.setAttribute('width', size);
+            imgEl.setAttribute('height', size);
+            imgEl.style.pointerEvents = 'none';
+            treeOrnaments.appendChild(imgEl);
         });
 
         // 4. Greeting Card Live Preview & Internal Send
@@ -765,7 +758,7 @@
                 mins: 'Minutes',
                 secs: 'Seconds',
                 treeTitle: 'Trim the Tree',
-                treeSub: 'Click the tree or use the buttons below to change the holiday lights.',
+                treeSub: 'Tap the tree to hang ornaments, or click the top for a star.',
                 modeTwinkle: '✨ Mode: Twinkle',
                 modeSteady: '✨ Mode: Steady',
                 paletteLabel: '🎨 Palette:',
@@ -805,7 +798,7 @@
                 mins: 'Минут',
                 secs: 'Секунд',
                 treeTitle: 'Наряди ёлку',
-                treeSub: 'Нажмите на ёлку или кнопки ниже, чтобы изменить огни гирлянды.',
+                treeSub: 'Нажмите на ёлку, чтобы повесить игрушки, или на верхушку — для звезды.',
                 modeTwinkle: '✨ Режим: Мерцание',
                 modeSteady: '✨ Режим: Ровный свет',
                 paletteLabel: '🎨 Палитра:',
@@ -855,8 +848,6 @@
             const cards = document.querySelectorAll('main .card');
             cards[0].querySelector('h2').textContent = t.treeTitle;
             cards[0].querySelector('.card-sub').textContent = t.treeSub;
-            document.getElementById('lights-mode').textContent = twinkleOn ? t.modeTwinkle : t.modeSteady;
-            document.getElementById('lights-palette').textContent = `${t.paletteLabel} ${paletteNames[paletteIndex]}`;
 
             const rightHeading = cards[1].querySelector('h2');
             const rightSub = cards[1].querySelector('.card-sub');
@@ -884,87 +875,17 @@
             wishPreview.textContent = `${prefix} ${name}, ${note} 🎄✨`;
         }
 
-        const TRACKS = [
-            { id: 'local', name: 'December Dream', type: 'local' },
-            { id: 'aAkMkVFwAoo', name: 'All I Want for Christmas Is You', type: 'youtube' },
-            { id: 'GJvGf_ifiKw', name: 'Last Christmas', type: 'youtube' },
-            { id: 'cbZTfrhcamA', name: "It's the Most Wonderful Time of the Year", type: 'youtube' },
-            { id: 'N8NcQzMQN_U', name: 'Feliz Navidad', type: 'youtube' },
-            { id: 'PhKVSZsRxQM', name: 'This Christmas', type: 'youtube' }
-        ];
-
-        let currentTrack = TRACKS[0];
-        const musicSwitch = document.getElementById('music-switch');
-        const musicPopup = document.getElementById('music-popup');
-        const ytPlayerWrap = document.getElementById('yt-player-wrap');
-
-        function renderMusicPopup() {
-            musicPopup.innerHTML = '';
-            TRACKS.forEach((track) => {
-                const option = document.createElement('button');
-                option.type = 'button';
-                option.className = 'music-option' + (track.id === currentTrack.id ? ' active' : '');
-                option.setAttribute('role', 'option');
-                option.setAttribute('aria-selected', track.id === currentTrack.id ? 'true' : 'false');
-                option.innerHTML = `<span>${track.name}</span><span>${track.id === currentTrack.id ? '♪' : ''}</span>`;
-                option.addEventListener('click', () => {
-                    selectTrack(track);
-                    closeMusicPopup();
-                });
-                musicPopup.appendChild(option);
-            });
-        }
-
-        function updateMusicButton() {
-            musicSwitch.textContent = `🎵 ${currentTrack.name} ▾`;
-            musicSwitch.classList.toggle('active', currentTrack.type === 'youtube');
-            renderMusicPopup();
-        }
-
-        function selectTrack(track) {
-            currentTrack = track;
-            if (track.type === 'youtube') {
-                bgMusic.pause();
-                const embedUrl = `https://www.youtube.com/embed/${track.id}?autoplay=1&loop=1&playlist=${track.id}&playsinline=1`;
-                ytPlayerWrap.style.display = 'block';
-                ytPlayerWrap.innerHTML = `<iframe width="280" height="158" src="${embedUrl}" title="${track.name}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-            } else {
-                ytPlayerWrap.style.display = 'none';
-                ytPlayerWrap.innerHTML = '';
-                bgMusic.play().catch(() => { });
-            }
-            updateMusicButton();
-        }
-
-        function closeMusicPopup() {
-            musicPopup.classList.remove('open');
-            musicSwitch.setAttribute('aria-expanded', 'false');
-        }
-
         function ensureMusicPlaying() {
-            if (currentTrack.type === 'local' && bgMusic.paused) {
+            if (bgMusic.paused) {
                 bgMusic.play().catch(() => { });
             }
         }
-
-        musicSwitch.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const isOpen = musicPopup.classList.toggle('open');
-            musicSwitch.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        });
-
-        document.addEventListener('click', (e) => {
-            if (!musicPopup.contains(e.target) && e.target !== musicSwitch) {
-                closeMusicPopup();
-            }
-        });
-
-        renderMusicPopup();
+        document.addEventListener('click', ensureMusicPlaying, { once: true });
 
         document.querySelectorAll('[data-choose-lang]').forEach((btn) => {
             btn.addEventListener('click', () => {
-                applyLanguage(btn.dataset.chooseLang);
                 langOverlay.classList.add('hidden');
+                applyLanguage(btn.dataset.chooseLang);
                 ensureMusicPlaying();
             });
         });
