@@ -1,0 +1,30 @@
+# Approval preferences for this project.
+# Codex's built-in approval controls are configured below. The policy entries
+# are project guidance; arbitrary computer actions and email trust lists are
+# not enforced automatically by Codex config.toml.
+
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[project_policy]
+require_explicit_user_approval = [
+  "change any computer settings",
+  "install any application on the computer",
+  "uninstall or delete any application on the computer",
+  "erase or format any disk",
+  "change files unless directly provided by the project",
+  "commit changes through any app other than the GitHub plugin",
+  "add remote users",
+  "provide API keys to any email address not listed as trusted",
+]
+
+trusted_emails = [
+  "mr.mark.artemev@gmail.com",
+  "cheetah.2919@gmail.com",
+  "cheetah.2919@hotmail.com",
+  "cheetah.2919@proton.me",
+  "cheetah.2919@outlook.com",
+  "nikolyartemev@gmail.com",
+  "ekater.smirnova@gmail.com",
+  "mr.nikolai.artemev@gmail.com",
+]

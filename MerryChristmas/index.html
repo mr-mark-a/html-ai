@@ -119,8 +119,7 @@
 
         img[src^="assets/"],
         image[href^="assets/"] {
-            mix-blend-mode: multiply;
-            filter: brightness(1.35) saturate(1.2);
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
         }
 
         .music-dropdown {
@@ -517,7 +516,7 @@
             <!-- Left: Interactive Tree -->
             <section class="card">
                 <h2>Trim the Tree</h2>
-                <p class="card-sub">Tap the tree to hang ornaments, or click the top for a star.</p>
+                <p class="card-sub">Tap branches for ornaments, under the tree for gifts, or the top for a star. Tap any item to remove it.</p>
 
                 <div class="tree-stage">
                     <svg id="tree-svg" class="tree-svg" viewBox="0 0 300 360" xmlns="http://www.w3.org/2000/svg"
@@ -525,9 +524,9 @@
                         <!-- Trunk -->
                         <rect x="132" y="295" width="36" height="45" rx="6" fill="#5c3a21" />
                         <!-- Tree Layers -->
-                        <polygon points="150,45 75,145 225,145" fill="#1b4332" />
-                        <polygon points="150,105 55,220 245,220" fill="#163a2b" />
-                        <polygon points="150,170 35,300 265,300" fill="#112e22" />
+                        <polygon class="tree-branch" points="150,45 75,145 225,145" fill="#1b4332" />
+                        <polygon class="tree-branch" points="150,105 55,220 245,220" fill="#163a2b" />
+                        <polygon class="tree-branch" points="150,170 35,300 265,300" fill="#112e22" />
                         <!-- Star -->
                         <image id="tree-star" x="122" y="2" width="56" height="56" style="display:none;pointer-events:none;" />
                         <!-- Fairy Lights -->
@@ -545,6 +544,7 @@
                             <circle class="bulb" cx="115" cy="280" r="7" fill="#f6d365" />
                         </g>
                         <g id="tree-ornaments"></g>
+                        <g id="tree-gifts"></g>
                     </svg>
                 </div>
             </section>
@@ -667,10 +667,46 @@
         const treeSvg = document.getElementById('tree-svg');
         const treeStar = document.getElementById('tree-star');
         const treeOrnaments = document.getElementById('tree-ornaments');
+        const treeGifts = document.getElementById('tree-gifts');
         let starVisible = false;
-        const ornamentSprites = Array.from({ length: 10 }, (_, i) => `assets/${i + 1}.JPG`);
+        const ornamentSprites = Array.from({ length: 50 }, (_, i) => `assets/toy-${i + 1}.svg`);
+        const giftSprites = Array.from({ length: 10 }, (_, i) => `assets/gift-${i + 1}.svg`);
 
-        treeStar.setAttribute('href', 'assets/star.png');
+        treeStar.setAttribute('href', 'assets/star.svg');
+
+        const branchTriangles = [
+            [[150, 45], [75, 145], [225, 145]],
+            [[150, 105], [55, 220], [245, 220]],
+            [[150, 170], [35, 300], [265, 300]]
+        ];
+
+        function pointInTriangle(px, py, [a, b, c]) {
+            const d1 = (px - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (py - b[1]);
+            const d2 = (px - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (py - c[1]);
+            const d3 = (px - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (py - a[1]);
+            const hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+            const hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+            return !(hasNeg && hasPos);
+        }
+
+        function isOnTreeBranches(x, y) {
+            return branchTriangles.some(tri => pointInTriangle(x, y, tri));
+        }
+
+        function placeSvgItem(container, href, x, y, size) {
+            const imgEl = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+            imgEl.setAttribute('href', href);
+            imgEl.setAttribute('x', x - size / 2);
+            imgEl.setAttribute('y', y - size / 2);
+            imgEl.setAttribute('width', size);
+            imgEl.setAttribute('height', size);
+            imgEl.style.cursor = 'pointer';
+            imgEl.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                imgEl.remove();
+            });
+            container.appendChild(imgEl);
+        }
 
         treeSvg.addEventListener('click', (e) => {
             const pt = treeSvg.createSVGPoint();
@@ -678,22 +714,22 @@
             pt.y = e.clientY;
             const svgPt = pt.matrixTransform(treeSvg.getScreenCTM().inverse());
 
-            if (svgPt.y < 65) {
+            if (svgPt.y < 65 && Math.abs(svgPt.x - 150) < 42) {
                 starVisible = !starVisible;
                 treeStar.style.display = starVisible ? 'block' : 'none';
                 return;
             }
 
+            if (svgPt.y >= 295 && svgPt.y <= 355 && svgPt.x >= 25 && svgPt.x <= 275) {
+                const gift = giftSprites[Math.floor(Math.random() * giftSprites.length)];
+                placeSvgItem(treeGifts, gift, svgPt.x, svgPt.y, 38);
+                return;
+            }
+
+            if (!isOnTreeBranches(svgPt.x, svgPt.y)) return;
+
             const sprite = ornamentSprites[Math.floor(Math.random() * ornamentSprites.length)];
-            const size = 28;
-            const imgEl = document.createElementNS('http://www.w3.org/2000/svg', 'image');
-            imgEl.setAttribute('href', sprite);
-            imgEl.setAttribute('x', svgPt.x - size / 2);
-            imgEl.setAttribute('y', svgPt.y - size / 2);
-            imgEl.setAttribute('width', size);
-            imgEl.setAttribute('height', size);
-            imgEl.style.pointerEvents = 'none';
-            treeOrnaments.appendChild(imgEl);
+            placeSvgItem(treeOrnaments, sprite, svgPt.x, svgPt.y, 28);
         });
 
         // 4. Greeting Card Live Preview & Internal Send
@@ -758,7 +794,7 @@
                 mins: 'Minutes',
                 secs: 'Seconds',
                 treeTitle: 'Trim the Tree',
-                treeSub: 'Tap the tree to hang ornaments, or click the top for a star.',
+                treeSub: 'Tap branches for ornaments, under the tree for gifts, or the top for a star. Tap any item to remove it.',
                 modeTwinkle: '✨ Mode: Twinkle',
                 modeSteady: '✨ Mode: Steady',
                 paletteLabel: '🎨 Palette:',
@@ -798,7 +834,7 @@
                 mins: 'Минут',
                 secs: 'Секунд',
                 treeTitle: 'Наряди ёлку',
-                treeSub: 'Нажмите на ёлку, чтобы повесить игрушки, или на верхушку — для звезды.',
+                treeSub: 'Нажмите на ветки для игрушек, под ёлку для подарков или на верхушку — для звезды. Нажмите на предмет, чтобы убрать его.',
                 modeTwinkle: '✨ Режим: Мерцание',
                 modeSteady: '✨ Режим: Ровный свет',
                 paletteLabel: '🎨 Палитра:',

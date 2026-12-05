@@ -1,0 +1,16 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="gb6" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c2255c"/>
+      <stop offset="100%" stop-color="#7a1236"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="36" width="68" height="52" rx="5" fill="url(#gb6)" stroke="rgba(0,0,0,0.28)" stroke-width="1.5"/>
+  <line x1="25" y1="38" x2="25" y2="86" stroke="rgba(255,255,255,0.22)" stroke-width="5"/><line x1="75" y1="38" x2="75" y2="86" stroke="rgba(255,255,255,0.22)" stroke-width="5"/>
+  <rect x="12" y="27" width="76" height="14" rx="4" fill="#c2255c" stroke="rgba(0,0,0,0.28)" stroke-width="1.5"/>
+  <rect x="44" y="27" width="12" height="61" fill="#fff3bf"/>
+  <rect x="12" y="54" width="76" height="10" fill="#fff3bf"/>
+  <path d="M50,27 C34,11 22,22 36,28 C43,31 50,27 50,27 C50,27 57,31 64,28 C78,22 66,11 50,27 Z" fill="#fff3bf" stroke="rgba(0,0,0,0.2)" stroke-width="1.2"/>
+  <circle cx="50" cy="27" r="4.5" fill="#fff3bf" stroke="rgba(0,0,0,0.2)" stroke-width="1"/>
+  <rect x="18" y="29" width="20" height="4" rx="2" fill="rgba(255,255,255,0.35)"/>
+</svg>
