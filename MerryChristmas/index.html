@@ -403,7 +403,8 @@
         }
 
         /* Language Selection Overlay */
-        #lang-overlay {
+        #lang-overlay,
+        #gingerbread-overlay {
             position: fixed;
             inset: 0;
             z-index: 50;
@@ -416,7 +417,8 @@
             transition: opacity 0.35s ease, visibility 0.35s ease;
         }
 
-        #lang-overlay.hidden {
+        #lang-overlay.hidden,
+        #gingerbread-overlay.hidden {
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
@@ -474,6 +476,17 @@
             <div class="lang-buttons">
                 <button class="btn active lang-btn" type="button" data-choose-lang="en">🇺🇸 English</button>
                 <button class="btn active lang-btn" type="button" data-choose-lang="ru">🇷🇺 Русский</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="gingerbread-overlay" role="dialog" aria-modal="true" aria-label="Gingerbread Man Creation" style="z-index: 60;">
+        <div class="lang-modal">
+            <h2>🍪 Gingerbread Man Creation</h2>
+            <p id="gingerbread-modal-msg">Want to participate In Gingerbread Man Creation ?</p>
+            <div class="lang-buttons" id="gingerbread-modal-actions">
+                <button class="btn lang-btn" type="button" id="gb-no-btn">No, Thank You</button>
+                <button class="btn active lang-btn" type="button" id="gb-yes-btn">Yes, Please</button>
             </div>
         </div>
     </div>
@@ -575,6 +588,17 @@
                 <div id="sent-list"
                     style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 150px; overflow-y: auto;">
                 </div>
+            </section>
+
+            <!-- Gingerbread Man Creation Tile (Houston, TX, U.S.A. only) -->
+            <section class="card" id="gingerbread-tile" style="display: none; grid-column: 1 / -1; text-align: center;">
+                <h2>🍪 Gingerbread Man Creation</h2>
+                <p class="card-sub">Available in Houston, TX, U.S.A. — Join the festive gingerbread creation!</p>
+                <a class="btn active"
+                    href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAN__7TAE8hUM09BRFFQTFU0M0lUUEQ5QUFVRjZINkpCQS4u"
+                    target="_blank" rel="noopener noreferrer" style="text-decoration: none; justify-content: center;">
+                    📝 Fill Out Form
+                </a>
             </section>
         </main>
 
@@ -917,6 +941,75 @@
             }
         }
         document.addEventListener('click', ensureMusicPlaying, { once: true });
+
+        const gingerbreadOverlay = document.getElementById('gingerbread-overlay');
+        const gingerbreadMsg = document.getElementById('gingerbread-modal-msg');
+        const gingerbreadActions = document.getElementById('gingerbread-modal-actions');
+        const gingerbreadTile = document.getElementById('gingerbread-tile');
+        const gbNoBtn = document.getElementById('gb-no-btn');
+        const gbYesBtn = document.getElementById('gb-yes-btn');
+
+        function closeGingerbreadModal(showTile) {
+            gingerbreadOverlay.classList.add('hidden');
+            gingerbreadTile.style.display = showTile ? 'block' : 'none';
+        }
+
+        gbNoBtn.addEventListener('click', () => {
+            closeGingerbreadModal(false);
+        });
+
+        gbYesBtn.addEventListener('click', () => {
+            gingerbreadMsg.textContent = 'Checking your location...';
+            gingerbreadActions.innerHTML = '';
+
+            if (!navigator.geolocation) {
+                gingerbreadMsg.textContent = 'Aww, your city is not supported. Sorry.';
+                setTimeout(() => closeGingerbreadModal(false), 1800);
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    try {
+                        const { latitude, longitude } = pos.coords;
+                        const res = await fetch(
+                            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+                        );
+                        const data = await res.json();
+                        const addr = data.address || {};
+                        const city = (addr.city || addr.town || addr.village || '').toLowerCase();
+                        const state = (addr.state || '').toLowerCase();
+                        const country = (addr.country_code || '').toLowerCase();
+
+                        const isHouston =
+                            city === 'houston' &&
+                            (state.includes('texas') || state === 'tx') &&
+                            country === 'us';
+
+                        if (isHouston) {
+                            gingerbreadMsg.textContent = 'Your City Is Supported!';
+                            const continueBtn = document.createElement('button');
+                            continueBtn.className = 'btn active lang-btn';
+                            continueBtn.type = 'button';
+                            continueBtn.textContent = 'Continue to Site';
+                            continueBtn.addEventListener('click', () => closeGingerbreadModal(true));
+                            gingerbreadActions.appendChild(continueBtn);
+                        } else {
+                            gingerbreadMsg.textContent = 'Aww, your city is not supported. Sorry.';
+                            setTimeout(() => closeGingerbreadModal(false), 1800);
+                        }
+                    } catch {
+                        gingerbreadMsg.textContent = 'Aww, your city is not supported. Sorry.';
+                        setTimeout(() => closeGingerbreadModal(false), 1800);
+                    }
+                },
+                () => {
+                    gingerbreadMsg.textContent = 'Aww, your city is not supported. Sorry.';
+                    setTimeout(() => closeGingerbreadModal(false), 1800);
+                },
+                { timeout: 10000 }
+            );
+        });
 
         document.querySelectorAll('[data-choose-lang]').forEach((btn) => {
             btn.addEventListener('click', () => {
