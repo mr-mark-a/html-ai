@@ -2,155 +2,646 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Productpulse</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProductPulse — Smart Nutrition &amp; Barcode Scanner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Include html5-qrcode library from CDN -->
   <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
-    body { font-family: sans-serif; margin: 0; padding: 20px; text-align: center; }
-    h1 { margin-bottom: 20px; }
-    /* Controls */
-    .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 20px; }
-    .controls input, .controls button { padding: 10px; font-size: 1em; }
-    @media (max-width: 600px) { .controls { flex-direction: column; } }
-    /* Scanner overlay */
-    #scanner { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-               background: rgba(0,0,0,0.8); color: white; align-items: center; justify-content: center; flex-direction: column; }
-    #qr-reader { width: 300px; max-width: 90%; margin-bottom: 10px; }
-    #cancel-scan { padding: 10px 20px; font-size: 1em; }
-    /* Result overlay */
-    #result { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-              background: #fff; align-items: center; justify-content: center; flex-direction: column; }
-    .categories { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 400px; margin-bottom: 20px; }
-    .category { width: 80%; padding: 10px; margin: 5px 0; border-radius: 5px;
-                font-size: 1em; font-weight: bold; text-align: center; color: white; transition: all 0.3s; }
-    /* Category colors */
-    #cat-A { background: #2ecc71; }
-    #cat-B { background: #f1c40f; color: black; }
-    #cat-C { background: #e67e22; }
-    #cat-D { background: #82e0aa; }
-    #cat-E { background: #8e44ad; }
-    /* Highlight active category */
-    .active { font-size: 1.2em; padding: 20px; transform: scale(1.05); }
-    /* Done button */
-    #done-btn { padding: 10px 20px; font-size: 1em; }
-    /* Premium modal */
-    #premium-modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%;
-                     background: rgba(0,0,0,0.6); align-items: center; justify-content: center; }
-    .modal-content { background: #fff; padding: 20px; border-radius: 5px; width: 90%; max-width: 300px; }
-    .modal-content h2 { margin-top: 0; }
-    .modal-content button { margin: 10px 5px 0; padding: 10px 15px; }
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-elevated: #1e293b;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --accent: #38bdf8;
+      --grade-a: #10b981;
+      --grade-b: #84cc16;
+      --grade-c: #f59e0b;
+      --grade-d: #f97316;
+      --grade-e: #ef4444;
+      --shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top center, #132238 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 40px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      color: #0b1120;
+      font-weight: 800;
+      font-size: 1.2rem;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Hero & Controls */
+    .hero {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.75), rgba(17, 24, 39, 0.9));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero h2 {
+      font-size: clamp(1.6rem, 3.5vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: 520px;
+      margin: 0 auto 28px;
+      font-size: 0.98rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .input-wrap {
+      flex: 1 1 240px;
+    }
+
+    .controls input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.8);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .controls input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #06281e;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #283548;
+    }
+
+    /* Overlays */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .scanner-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      max-width: 94vw;
+    }
+
+    .scanner-hint {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .scanner-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .scanner-actions .btn {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+
+    .scan-warning {
+      display: none;
+      width: 100%;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-warning {
+      background: #f59e0b;
+      color: #451a03;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    .btn-warning:hover {
+      background: #d97706;
+    }
+
+    .manual-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .manual-card h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .manual-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .manual-card input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.85);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .manual-card input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .manual-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .manual-actions .btn {
+      flex: 1;
+    }
+
+    #qr-reader {
+      width: 340px;
+      max-width: 86vw;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border);
+    }
+
+    /* Result Card */
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .product-preview {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .product-preview img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      display: none;
+    }
+
+    .product-preview h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .product-preview span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .categories {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 22px;
+    }
+
+    .category {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+      color: #fff;
+      opacity: 0.35;
+      transition: all 0.25s ease;
+    }
+
+    #cat-A { background: var(--grade-a); color: #052e16; }
+    #cat-B { background: var(--grade-b); color: #1a2e05; }
+    #cat-C { background: var(--grade-c); color: #451a03; }
+    #cat-D { background: var(--grade-d); color: #431407; }
+    #cat-E { background: var(--grade-e); color: #fff; }
+
+    .category.active {
+      opacity: 1;
+      font-size: 1.05rem;
+      padding: 14px 16px;
+      transform: scale(1.03);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding: 28px 18px; }
+      .controls { flex-direction: column; }
+      .btn { width: 100%; }
+    }
   </style>
 </head>
 <body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">P</div>
+        <div>
+          <h1>ProductPulse</h1>
+          <span>Live OpenFoodFacts Nutrition Scanner</span>
+        </div>
+      </div>
+    </header>
 
-  <h1>Product Health Scanner</h1>
-  <div class="controls">
-    <button id="scan-btn">Scan Barcode</button>
-    <input id="code-input" type="text" placeholder="Enter Barcode">
-    <button id="search-btn">Search Product</button>
+    <section class="hero">
+      <h2>Know what’s inside in seconds.</h2>
+      <p>Scan any food or beverage barcode with your camera to inspect its Nutri-Score and health rating.</p>
+      <div class="controls">
+        <button id="scan-btn" class="btn btn-primary" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+          Scan Barcode
+        </button>
+      </div>
+    </section>
   </div>
 
   <!-- Scanner overlay (hidden by default) -->
-  <div id="scanner" class="flex-container">
-    <div id="qr-reader"></div>
-    <button id="cancel-scan">Cancel Scan</button>
+  <div id="scanner" class="overlay">
+    <div class="scanner-box">
+      <div id="qr-reader"></div>
+      <span class="scanner-hint">Align the product barcode inside the frame</span>
+      <div id="scan-warning" class="scan-warning">
+        <span>Not Scanning ?</span>
+        <button id="manual-entry-btn" class="btn btn-warning" type="button">Enter Barcode Manually</button>
+      </div>
+      <div class="scanner-actions">
+        <button id="switch-cam-btn" class="btn btn-secondary" type="button">Switch Camera</button>
+        <button id="cancel-scan" class="btn btn-secondary" type="button">Cancel Scan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual barcode entry modal (hidden by default) -->
+  <div id="manual-modal" class="overlay">
+    <div class="manual-card">
+      <h3>Enter Barcode Manually</h3>
+      <p>Type in the green numbers of your products barcode that are highlited green</p>
+      <img src="images/barcode-example.jpg" alt="Example barcode showing green numbers" style="width: 100%; max-width: 260px; border-radius: 10px; margin: 0 auto 14px; display: block; background: #fff; padding: 6px;">
+      <input id="code-input" type="text" placeholder="e.g. 3017620422003">
+      <div class="manual-actions">
+        <button id="manual-cancel-btn" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="search-btn" class="btn btn-primary" type="button">Check Product</button>
+      </div>
+    </div>
   </div>
 
   <!-- Result overlay (hidden by default) -->
-  <div id="result" class="flex-container">
-    <div class="categories">
-      <div class="category" id="cat-A">A</div>
-      <div class="category" id="cat-B">B</div>
-      <div class="category" id="cat-C">C</div>
-      <div class="category" id="cat-D">D</div>
-      <div class="category" id="cat-E">E</div>
-    </div>
-    <button id="done-btn">Done</button>
-  </div>
-
-  <!-- Premium access modal -->
-  <div id="premium-modal" class="flex-container">
-    <div class="modal-content">
-      <h2>Premium Required</h2>
-      <p>Scanning and product search require a premium subscription.</p>
-      <button id="subscribe-monthly">$10 / month</button>
-      <button id="subscribe-yearly">$100 / year</button>
-      <button id="modal-close">Cancel</button>
+  <div id="result" class="overlay">
+    <div class="result-card">
+      <div class="product-preview">
+        <img id="result-img" alt="Product thumbnail">
+        <div>
+          <h3 id="result-name">Product Name</h3>
+          <span id="result-brand">OpenFoodFacts</span>
+        </div>
+      </div>
+      <div class="categories">
+        <div class="category" id="cat-A">A</div>
+        <div class="category" id="cat-B">B</div>
+        <div class="category" id="cat-C">C</div>
+        <div class="category" id="cat-D">D</div>
+        <div class="category" id="cat-E">E</div>
+      </div>
+      <button id="done-btn" class="btn btn-primary" style="width: 100%;" type="button">Done</button>
     </div>
   </div>
 
   <script>
-    let premiumActive = false;
-    let html5QrcodeScanner = null;
+    let html5QrCode = null;
+    let isScanning = false;
+    let scanTimeout = null;
+    let cameras = [];
+    let currentCameraIndex = 0;
+    let currentFacingMode = 'environment';
 
-    const scannerOverlay = document.getElementById('scanner');
-    const resultOverlay  = document.getElementById('result');
-    const modalOverlay   = document.getElementById('premium-modal');
-    const scanBtn        = document.getElementById('scan-btn');
-    const searchBtn      = document.getElementById('search-btn');
-    const cancelScanBtn  = document.getElementById('cancel-scan');
-    const doneBtn        = document.getElementById('done-btn');
-    const subscribeMonthly = document.getElementById('subscribe-monthly');
-    const subscribeYearly  = document.getElementById('subscribe-yearly');
-    const modalClose     = document.getElementById('modal-close');
-    const codeInput      = document.getElementById('code-input');
+    const beepSound = new Audio('audio/sound effects/beep-pass.mp3');
+    beepSound.preload = 'auto';
 
-    // Show premium modal
-    function showModal() {
-      modalOverlay.style.display = 'flex';
+    const scannerOverlay  = document.getElementById('scanner');
+    const resultOverlay   = document.getElementById('result');
+    const manualOverlay   = document.getElementById('manual-modal');
+    const scanBtn         = document.getElementById('scan-btn');
+    const switchCamBtn    = document.getElementById('switch-cam-btn');
+    const cancelScanBtn   = document.getElementById('cancel-scan');
+    const scanWarning     = document.getElementById('scan-warning');
+    const manualEntryBtn  = document.getElementById('manual-entry-btn');
+    const manualCancelBtn = document.getElementById('manual-cancel-btn');
+    const searchBtn       = document.getElementById('search-btn');
+    const doneBtn         = document.getElementById('done-btn');
+    const codeInput       = document.getElementById('code-input');
+    const resultImg       = document.getElementById('result-img');
+    const resultName      = document.getElementById('result-name');
+    const resultBrand     = document.getElementById('result-brand');
+
+    function clearScanTimeout() {
+      if (scanTimeout) {
+        clearTimeout(scanTimeout);
+        scanTimeout = null;
+      }
+      scanWarning.style.display = 'none';
+    }
+
+    async function stopScanner() {
+      clearScanTimeout();
+      if (html5QrCode && isScanning) {
+        try {
+          await html5QrCode.stop();
+        } catch (err) {
+          console.warn('Stop scanner error:', err);
+        }
+        try {
+          html5QrCode.clear();
+        } catch (err) {
+          console.warn('Clear scanner error:', err);
+        }
+      }
+      isScanning = false;
+      scannerOverlay.style.display = 'none';
+    }
+
+    async function startScanner(cameraConfig) {
+      scannerOverlay.style.display = 'flex';
+      clearScanTimeout();
+
+      if (!html5QrCode) {
+        html5QrCode = new Html5Qrcode('qr-reader', {
+          formatsToSupport: [
+            Html5QrcodeSupportedFormats.EAN_13,
+            Html5QrcodeSupportedFormats.EAN_8,
+            Html5QrcodeSupportedFormats.UPC_A,
+            Html5QrcodeSupportedFormats.UPC_E,
+            Html5QrcodeSupportedFormats.CODE_128,
+            Html5QrcodeSupportedFormats.QR_CODE
+          ],
+          verbose: false
+        });
+      }
+
+      const config = {
+        fps: 15,
+        qrbox: { width: 260, height: 150 },
+        aspectRatio: 1.333
+      };
+
+      try {
+        isScanning = true;
+        await html5QrCode.start(
+          cameraConfig,
+          config,
+          onScanSuccess,
+          () => {}
+        );
+        scanTimeout = setTimeout(() => {
+          if (isScanning) {
+            scanWarning.style.display = 'flex';
+          }
+        }, 1000);
+      } catch (err) {
+        isScanning = false;
+        scannerOverlay.style.display = 'none';
+        alert('Could not start camera: ' + (err.message || err));
+      }
     }
 
     // Scan button handler
-    scanBtn.onclick = () => {
-      if (!premiumActive) {
-        showModal();
-        return;
+    scanBtn.onclick = async () => {
+      try {
+        cameras = await Html5Qrcode.getCameras();
+      } catch (err) {
+        cameras = [];
       }
-      // Show scanner overlay
-      scannerOverlay.style.display = 'flex';
-      // Initialize html5-qrcode scanner
-      if (html5QrcodeScanner) {
-        html5QrcodeScanner.clear();
+
+      if (cameras.length > 0) {
+        currentCameraIndex = cameras.length > 1 ? 1 : 0;
+        await startScanner(cameras[currentCameraIndex].id);
+      } else {
+        await startScanner({ facingMode: currentFacingMode });
       }
-      html5QrcodeScanner = new Html5QrcodeScanner(
-        "qr-reader", { fps: 10, qrbox: 250 }
-      );
-      html5QrcodeScanner.render(onScanSuccess, onScanError);
     };
 
-    // Search button handler (manual code input)
-    searchBtn.onclick = () => {
-      if (!premiumActive) {
-        showModal();
-        return;
+    // Switch camera button handler
+    switchCamBtn.onclick = async () => {
+      if (isScanning && html5QrCode) {
+        try {
+          await html5QrCode.stop();
+          html5QrCode.clear();
+        } catch (err) {
+          console.warn('Switch camera stop error:', err);
+        }
+        isScanning = false;
       }
+
+      if (cameras.length > 1) {
+        currentCameraIndex = (currentCameraIndex + 1) % cameras.length;
+        await startScanner(cameras[currentCameraIndex].id);
+      } else {
+        currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+        await startScanner({ facingMode: currentFacingMode });
+      }
+    };
+
+    // Open manual entry modal from 1-second warning
+    manualEntryBtn.onclick = async () => {
+      await stopScanner();
+      codeInput.value = '';
+      manualOverlay.style.display = 'flex';
+      codeInput.focus();
+    };
+
+    manualCancelBtn.onclick = () => {
+      manualOverlay.style.display = 'none';
+    };
+
+    function handleSearch() {
       const code = codeInput.value.trim();
-      if (code) fetchProduct(code);
-    };
-
-    // Cancel scan
-    cancelScanBtn.onclick = () => {
-      if (html5QrcodeScanner) {
-        html5QrcodeScanner.clear();
-        html5QrcodeScanner = null;
+      if (code) {
+        manualOverlay.style.display = 'none';
+        fetchProduct(code);
       }
-      scannerOverlay.style.display = 'none';
-    };
-
-    // Scan success callback
-    function onScanSuccess(decodedText, decodedResult) {
-      // Stop scanner
-      if (html5QrcodeScanner) {
-        html5QrcodeScanner.clear();
-        html5QrcodeScanner = null;
-      }
-      scannerOverlay.style.display = 'none';
-      // Use the decoded barcode text
-      fetchProduct(decodedText);
     }
-    function onScanError(error) {
-      console.warn('Scan error:', error);
+
+    searchBtn.onclick = handleSearch;
+    codeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleSearch();
+    });
+
+    cancelScanBtn.onclick = stopScanner;
+
+    async function onScanSuccess(decodedText) {
+      beepSound.currentTime = 0;
+      beepSound.play().catch((err) => console.warn('Audio play blocked:', err));
+      await stopScanner();
+      codeInput.value = decodedText;
+      fetchProduct(decodedText);
     }
 
     // Fetch product data from OpenFoodFacts
@@ -161,29 +652,34 @@
           if (data.status === 1) {
             const product = data.product;
             const name = product.product_name || 'Unknown Product';
-            // Get nutrition grade (A–E)
-            let grade = (product.nutrition_grade_fr || product.nutrition_grades || 'e').toUpperCase();
-            if (!['A','B','C','D','E'].includes(grade)) grade = 'E';
-            // Map grade to a numeric score
-            let score = 0;
-            switch (grade) {
-              case 'A': score = 90; break;
-              case 'B': score = 65; break;
-              case 'C': score = 40; break;
-              case 'D': score = 25; break;
-              case 'E': score = 10; break;
+            const brand = product.brands || 'OpenFoodFacts Database';
+            const imgUrl = product.image_front_small_url || product.image_url || '';
+
+            resultName.textContent = name;
+            resultBrand.textContent = brand;
+            if (imgUrl) {
+              resultImg.src = imgUrl;
+              resultImg.style.display = 'block';
+            } else {
+              resultImg.style.display = 'none';
             }
-            // Reset all categories
-            ['A','B','C','D','E'].forEach(letter => {
+
+            let grade = (product.nutrition_grade_fr || product.nutrition_grades || 'e').toUpperCase();
+            if (!['A', 'B', 'C', 'D', 'E'].includes(grade)) grade = 'E';
+
+            const scoreMap = { A: 90, B: 65, C: 40, D: 25, E: 10 };
+            const score = scoreMap[grade];
+
+            ['A', 'B', 'C', 'D', 'E'].forEach(letter => {
               const elem = document.getElementById('cat-' + letter);
               elem.classList.remove('active');
               elem.textContent = letter;
             });
-            // Highlight the matching category
+
             const activeElem = document.getElementById('cat-' + grade);
             activeElem.classList.add('active');
             activeElem.textContent = `${grade}: ${name} – ${score}%`;
-            // Show result overlay
+
             resultOverlay.style.display = 'flex';
           } else {
             alert('Product not found.');
@@ -195,22 +691,8 @@
         });
     }
 
-    // Done button hides results
     doneBtn.onclick = () => {
       resultOverlay.style.display = 'none';
-    };
-
-    // Premium modal buttons
-    subscribeMonthly.onclick = () => {
-      premiumActive = true;
-      modalOverlay.style.display = 'none';
-    };
-    subscribeYearly.onclick = () => {
-      premiumActive = true;
-      modalOverlay.style.display = 'none';
-    };
-    modalClose.onclick = () => {
-      modalOverlay.style.display = 'none';
     };
   </script>
 </body>
