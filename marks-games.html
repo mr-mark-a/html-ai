@@ -4,14 +4,54 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Redirecting...</title>
-    <!-- Instant HTML redirect fallback -->
-    <meta http-equiv="refresh" content="0;url=https://sites.google.com/view/html-ai-directory/home">
-    <script>
-        // JavaScript immediate redirect
-        window.location.replace("https://sites.google.com/view/html-ai-directory/home");
-    </script>
+    <style>
+        /* Block all interaction while audio plays */
+        html, body {
+            pointer-events: none;
+            user-select: none;
+            overflow: hidden;
+        }
+    </style>
 </head>
 <body>
-    <p>If you are not redirected automatically, please <a href="https://sites.google.com/view/html-ai-directory/home">click here</a>.</p>
+    <p>Please wait...</p>
+
+    <audio id="greeting" src="/audio/Speech-login/Toolify_Greeting_HELLO.mp3" preload="auto"></audio>
+
+    <script>
+        const TARGET = "https://sites.google.com/view/html-ai-directory/home";
+        const audio = document.getElementById("greeting");
+
+        // Safety net: never stay stuck longer than 15 seconds
+        const fallbackTimer = setTimeout(go, 15000);
+
+        function go() {
+            clearTimeout(fallbackTimer);
+            window.location.replace(TARGET);
+        }
+
+        // Redirect only when the audio finishes
+        audio.addEventListener("ended", go);
+
+        // Try to play immediately
+        const playPromise = audio.play();
+
+        // If autoplay is blocked, play on the first touch/click instead,
+        // then redirect when it ends
+        if (playPromise !== undefined) {
+            playPromise.catch(() => {
+                // Temporarily re-enable interaction so the user can trigger audio
+                document.documentElement.style.pointerEvents = "auto";
+                const start = () => {
+                    document.documentElement.style.pointerEvents = "none";
+                    audio.play();
+                    window.removeEventListener("click", start);
+                    window.removeEventListener("touchstart", start);
+                };
+                window.addEventListener("click", start);
+                window.addEventListener("touchstart", start);
+            });
+        }
+    </script>
 </body>
 </html>
