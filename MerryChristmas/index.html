@@ -480,7 +480,7 @@
         </div>
     </div>
 
-    <div id="gingerbread-overlay" role="dialog" aria-modal="true" aria-label="Gingerbread Man Creation" style="z-index: 60;">
+    <div id="gingerbread-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Gingerbread Man Creation" style="z-index: 60;">
         <div class="lang-modal">
             <h2>🍪 Gingerbread Man Creation</h2>
             <p id="gingerbread-modal-msg">Want to participate In Gingerbread Man Creation ?</p>
@@ -1014,6 +1014,7 @@
         document.querySelectorAll('[data-choose-lang]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 langOverlay.classList.add('hidden');
+                gingerbreadOverlay.classList.remove('hidden');
                 applyLanguage(btn.dataset.chooseLang);
                 ensureMusicPlaying();
             });
