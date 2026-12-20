@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Metro City Builder</title>
+    <title>Citybuilder On The Web</title>
     <style>
         * {
             margin: 0;
@@ -201,6 +202,7 @@
                 transform: scale(0) rotate(180deg);
                 opacity: 0;
             }
+
             to {
                 transform: scale(1) rotate(0deg);
                 opacity: 1;
@@ -579,8 +581,13 @@
         }
 
         @keyframes trainMove {
-            0% { transform: translate(0, 0); }
-            100% { transform: translate(100%, 0); }
+            0% {
+                transform: translate(0, 0);
+            }
+
+            100% {
+                transform: translate(100%, 0);
+            }
         }
 
         .rail-connection {
@@ -621,11 +628,14 @@
         }
 
         @keyframes stationPulse {
-            0%, 100% { 
+
+            0%,
+            100% {
                 border-color: #e74c3c;
                 background: rgba(231, 76, 60, 0.1);
             }
-            50% { 
+
+            50% {
                 border-color: #c0392b;
                 background: rgba(231, 76, 60, 0.2);
             }
@@ -658,16 +668,213 @@
         }
 
         @keyframes connectionBlink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.6; }
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        /* Steam Deck & Handheld Optimizations */
+        html,
+        body {
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            overscroll-behavior: none;
+        }
+
+        .game-container {
+            padding-bottom: 36px;
+        }
+
+        @media (max-width: 1320px),
+        (max-height: 820px) {
+            .sidebar {
+                width: 220px;
+                padding: 12px;
+            }
+
+            .sidebar h1 {
+                font-size: 20px;
+                margin-bottom: 12px;
+            }
+
+            .building-btn {
+                padding: 9px 10px;
+                margin: 5px 0;
+                font-size: 13px;
+            }
+        }
+
+        .grid-cell.deck-cursor {
+            outline: 3px solid #00e5ff;
+            outline-offset: -2px;
+            box-shadow: 0 0 14px rgba(0, 229, 255, 0.85), inset 0 0 10px rgba(0, 229, 255, 0.35);
+            z-index: 5;
+            transform: scale(1.04);
+        }
+
+        #steamdeck-hud {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 36px;
+            background: rgba(13, 17, 23, 0.92);
+            border-top: 1px solid rgba(0, 229, 255, 0.35);
+            color: #e6edf3;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px;
+            font-size: 12px;
+            z-index: 1000;
+            backdrop-filter: blur(6px);
+        }
+
+        #steamdeck-hud.hidden {
+            display: none;
+        }
+
+        .deck-hints {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .deck-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .deck-btn {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: #21262d;
+            border: 1px solid #484f58;
+            font-weight: bold;
+            font-size: 11px;
+            color: #fff;
+        }
+
+        .deck-btn.a {
+            border-color: #4CAF50;
+            color: #7ee787;
+        }
+
+        .deck-btn.b {
+            border-color: #f85149;
+            color: #ff7b72;
+        }
+
+        .deck-btn.x {
+            border-color: #58a6ff;
+            color: #79c0ff;
+        }
+
+        .deck-btn.y {
+            border-color: #d29922;
+            color: #e3b341;
+        }
+
+        #deck-status {
+            font-weight: bold;
+            color: #8b949e;
+            white-space: nowrap;
+        }
+
+        #deck-status.connected {
+            color: #7ee787;
+        }
+
+        /* Steam Deck Build Menu Drawer & Levels */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 36px;
+            width: 280px;
+            z-index: 900;
+            transform: translateX(-100%);
+            transition: transform 0.22s ease;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        #deck-topbar {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 500;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .deck-pill-btn {
+            padding: 8px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            background: rgba(13, 17, 23, 0.85);
+            color: #fff;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            transition: background 0.15s ease, transform 0.1s ease;
+        }
+
+        .deck-pill-btn:hover {
+            background: rgba(33, 38, 45, 0.95);
+        }
+
+        .deck-pill-btn.active {
+            border-color: #00e5ff;
+            color: #00e5ff;
+        }
+
+        .game-board.level-underground {
+            background: #161224;
+        }
+
+        .game-board.level-underground .grid-cell {
+            background: rgba(138, 100, 214, 0.10);
+            border-color: rgba(138, 100, 214, 0.25);
+        }
+
+        #building-search {
+            width: 100%;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(0, 0, 0, 0.45);
+            color: #fff;
+            font-size: 13px;
+        }
+
+        #building-search::placeholder {
+            color: rgba(255, 255, 255, 0.55);
         }
     </style>
 </head>
+
 <body>
     <div class="game-container">
         <div class="sidebar">
             <h1>🚇 Metro Builder</h1>
-            
+
             <div class="stats">
                 <div class="stat-item">
                     <span>💰 Money:</span>
@@ -685,30 +892,44 @@
                     <span>💵 Income/sec:</span>
                     <span id="income">$0</span>
                 </div>
-                <div class="stat-item">
-                    <span>🚇 Network:</span>
-                    <span id="network-status">Inactive</span>
-                </div>
             </div>
 
             <div class="building-menu">
                 <h3>🏗️ Build Metro</h3>
-                
+                <input type="text" id="building-search" placeholder="Search 100+ buildings..." />
+
+                <button class="building-btn" id="road-btn" data-building="road" style="background: linear-gradient(45deg, #546e7a, #37474f);">
+                    🛣️ City Road
+                    <div class="building-cost">Cost: $30 | Traffic</div>
+                </button>
+
+                <button class="building-btn" id="freeway-btn" data-building="freeway" style="background: linear-gradient(45deg, #455a64, #263238);">
+                    🏎️ Freeway
+                    <div class="building-cost">Cost: $120 | Income: $15/s</div>
+                </button>
+
+                <button class="building-btn" id="tunnel-btn" data-building="tunnel" style="background: linear-gradient(45deg, #5e35b1, #4527a0);">
+                    🚇 Underground Tunnel
+                    <div class="building-cost">Cost: $80 | Income: $5/s</div>
+                </button>
+
+                <div id="extra-buildings-list"></div>
+
                 <button class="building-btn" id="station-btn" data-building="station">
                     🚉 Metro Station
                     <div class="building-cost">Cost: $100 | Income: $10/s</div>
                 </button>
-                
+
                 <button class="building-btn" id="line-btn" data-building="line">
                     🛤️ Metro Line
                     <div class="building-cost">Cost: $50 | Connects stations</div>
                 </button>
-                
+
                 <button class="building-btn" id="depot-btn" data-building="depot">
                     🏭 Metro Depot
                     <div class="building-cost">Cost: $200 | Income: $25/s*</div>
                 </button>
-                
+
                 <button class="building-btn" id="office-btn" data-building="office">
                     🏢 Metro Office
                     <div class="building-cost">Cost: $300 | Income: $40/s*</div>
@@ -719,52 +940,60 @@
                     <div class="building-cost">Cost: $75 | Decorative structure</div>
                 </button>
 
-                <h3 style="color: #FFD700; margin: 20px 0 15px 0; text-align: center; font-size: 16px;">🏙️ City Buildings</h3>
-                
+                <h3 style="color: #FFD700; margin: 20px 0 15px 0; text-align: center; font-size: 16px;">🏙️ City
+                    Buildings</h3>
+
                 <button class="building-btn" id="apartment-btn" data-building="apartment">
                     🏠 Apartment
                     <div class="building-cost">Cost: $150 | Income: $20/s</div>
                 </button>
-                
+
                 <button class="building-btn" id="cityoffice-btn" data-building="cityoffice">
                     🏬 City Office
                     <div class="building-cost">Cost: $250 | Income: $35/s</div>
                 </button>
-                
+
                 <button class="building-btn" id="hotel-btn" data-building="hotel">
                     🏨 Hotel
                     <div class="building-cost">Cost: $400 | Income: $50/s*</div>
                 </button>
-                
+
                 <button class="building-btn" id="skyscraper-btn" data-building="skyscraper">
                     🏙️ Skyscraper
                     <div class="building-cost">Cost: $500 | Income: $60/s*</div>
                 </button>
 
-                <h3 style="color: #e74c3c; margin: 20px 0 15px 0; text-align: center; font-size: 16px;">💥 Demolish Store</h3>
-                
-                <button class="building-btn" id="demolish-btn" data-building="demolish" style="background: linear-gradient(45deg, #e74c3c, #c0392b); margin-top: 5px;">
+                <h3 style="color: #e74c3c; margin: 20px 0 15px 0; text-align: center; font-size: 16px;">💥 Demolish
+                    Store</h3>
+
+                <button class="building-btn" id="demolish-btn" data-building="demolish"
+                    style="background: linear-gradient(45deg, #e74c3c, #c0392b); margin-top: 5px;">
                     🧨 Single Demolish
                     <div class="building-cost">Remove top building (full refund)</div>
                 </button>
-                
-                <button class="building-btn" id="demolish-stack-btn" data-building="demolish-stack" style="background: linear-gradient(45deg, #c0392b, #a93226); margin-top: 5px;">
+
+                <button class="building-btn" id="demolish-stack-btn" data-building="demolish-stack"
+                    style="background: linear-gradient(45deg, #c0392b, #a93226); margin-top: 5px;">
                     💥 Stack Demolish
                     <div class="building-cost">Remove entire building stack</div>
                 </button>
-                
-                <button class="building-btn" id="demolish-area-btn" data-building="demolish-area" style="background: linear-gradient(45deg, #8e44ad, #732d91); margin-top: 5px;">
+
+                <button class="building-btn" id="demolish-area-btn" data-building="demolish-area"
+                    style="background: linear-gradient(45deg, #8e44ad, #732d91); margin-top: 5px;">
                     🗑️ Area Demolish
                     <div class="building-cost">Remove multiple buildings (coming soon)</div>
                 </button>
-                
-                <button class="building-btn" id="expand-grid-btn" data-building="expand-grid" style="background: linear-gradient(45deg, #27ae60, #2ecc71); margin-top: 5px;">
+
+                <button class="building-btn" id="expand-grid-btn" data-building="expand-grid"
+                    style="background: linear-gradient(45deg, #27ae60, #2ecc71); margin-top: 5px;">
                     🔳 Expand Grid
                     <div class="building-cost">Add 300 cells for $100</div>
                 </button>
-                
-                <div style="margin: 10px 0; padding: 8px; background: rgba(231,76,60,0.1); border-radius: 5px; border: 1px solid rgba(231,76,60,0.3);">
-                    <div style="color: #e74c3c; font-weight: bold; font-size: 12px; margin-bottom: 5px;">💡 Demolish Tips:</div>
+
+                <div
+                    style="margin: 10px 0; padding: 8px; background: rgba(231,76,60,0.1); border-radius: 5px; border: 1px solid rgba(231,76,60,0.3);">
+                    <div style="color: #e74c3c; font-weight: bold; font-size: 12px; margin-bottom: 5px;">💡 Demolish
+                        Tips:</div>
                     <div style="font-size: 11px; color: #ccc; line-height: 1.3;">
                         • Single: Removes top building only<br>
                         • Stack: Removes all buildings in cell<br>
@@ -776,30 +1005,39 @@
                 <button class="reset-btn" id="reset-btn">
                     🔄 Reset City
                 </button>
-                
-                <button class="building-btn" id="new-project-btn" style="background: linear-gradient(45deg, #9b59b6, #8e44ad); margin-top: 10px;">
-                    🆕 New Project
+
+                <button class="building-btn" id="new-project-btn"
+                    style="background: linear-gradient(45deg, #9b59b6, #8e44ad); margin-top: 10px;">
+                    🆕 New City
                     <div class="building-cost">Start fresh with save option</div>
                 </button>
-                
-                <button class="building-btn" id="save-btn" style="background: linear-gradient(45deg, #2ecc71, #27ae60); margin-top: 5px;">
+
+                <button class="building-btn" id="save-btn"
+                    style="background: linear-gradient(45deg, #2ecc71, #27ae60); margin-top: 5px;">
                     💾 Save Game
                     <div class="building-cost">Save progress to browser</div>
                 </button>
-                
-                <button class="building-btn" id="load-btn" style="background: linear-gradient(45deg, #3498db, #2980b9); margin-top: 5px;">
+
+                <button class="building-btn" id="load-btn"
+                    style="background: linear-gradient(45deg, #3498db, #2980b9); margin-top: 5px;">
                     📂 Load Game
                     <div class="building-cost">Load saved progress</div>
                 </button>
-                
-                <div style="margin-top: 15px; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 5px; font-size: 11px; color: #ccc;">
+
+                <div
+                    style="margin-top: 15px; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 5px; font-size: 11px; color: #ccc;">
                     * Business buildings only generate income when metro network is active (2+ stations + 1+ line)<br>
                     City buildings (🏠🏬) always generate income, but premium buildings (🏨🏙️) require metro network
                 </div>
             </div>
         </div>
 
-        <div class="game-board">
+        <div class="game-board" id="game-board">
+            <div id="deck-topbar">
+                <button class="deck-pill-btn" id="toggle-build-menu-btn">🏗️ Build Menu (Menu)</button>
+                <button class="deck-pill-btn active" id="level-toggle-btn">🌍 Level: On Ground (↓/↑)</button>
+                <button class="deck-pill-btn" id="close-game-btn" style="border-color: #f85149; color: #ff7b72;">❌ Close Game</button>
+            </div>
             <div class="grid" id="game-grid"></div>
         </div>
     </div>
@@ -811,13 +1049,13 @@
     </div>
 
     <div class="project-button" id="project-btn">
-        📁 Projects
+        📁 Cities
     </div>
 
     <div class="inventory-panel" id="inventory-panel">
         <button class="close-inventory" id="close-inventory">✕</button>
         <h3>🏗️ Building Inventory</h3>
-        
+
         <div class="inventory-item">
             <div class="inventory-building">
                 <span class="inventory-emoji">🚉</span>
@@ -825,7 +1063,7 @@
             </div>
             <span class="inventory-count" id="station-count">0</span>
         </div>
-        
+
         <div class="inventory-item">
             <div class="inventory-building">
                 <span class="inventory-emoji">🛤️</span>
@@ -833,7 +1071,7 @@
             </div>
             <span class="inventory-count" id="line-count">0</span>
         </div>
-        
+
         <div class="inventory-item">
             <div class="inventory-building">
                 <span class="inventory-emoji">🏭</span>
@@ -841,7 +1079,7 @@
             </div>
             <span class="inventory-count" id="depot-count">0</span>
         </div>
-        
+
         <div class="inventory-item">
             <div class="inventory-building">
                 <span class="inventory-emoji">🏢</span>
@@ -849,7 +1087,7 @@
             </div>
             <span class="inventory-count" id="office-count">0</span>
         </div>
-        
+
         <div class="inventory-item">
             <div class="inventory-building">
                 <span class="inventory-emoji">🏛️</span>
@@ -857,7 +1095,7 @@
             </div>
             <span class="inventory-count" id="column-count">0</span>
         </div>
-        
+
         <div class="inventory-item">
             <div class="inventory-building">
                 <span class="inventory-emoji">🏠</span>
@@ -865,7 +1103,7 @@
             </div>
             <span class="inventory-count" id="apartment-count">0</span>
         </div>
-        
+
         <div class="inventory-item">
             <div class="inventory-building">
                 <span class="inventory-emoji">🏬</span>
@@ -873,7 +1111,7 @@
             </div>
             <span class="inventory-count" id="cityoffice-count">0</span>
         </div>
-        
+
         <div class="inventory-item">
             <div class="inventory-building">
                 <span class="inventory-emoji">🏨</span>
@@ -881,7 +1119,7 @@
             </div>
             <span class="inventory-count" id="hotel-count">0</span>
         </div>
-        
+
         <div class="inventory-item">
             <div class="inventory-building">
                 <span class="inventory-emoji">🏙️</span>
@@ -908,9 +1146,9 @@
 
     <div class="project-panel" id="project-panel">
         <button class="close-project-panel" id="close-project-panel">✕</button>
-        <h3>📁 Project Manager</h3>
+        <h3>📁 City Manager</h3>
         <div id="project-list">
-            <div class="no-projects">No saved projects found</div>
+            <div class="no-projects">No saved cities found</div>
         </div>
     </div>
 
@@ -922,6 +1160,7 @@
                 this.buildings = 0;
                 this.income = 0;
                 this.selectedBuilding = null;
+                this.currentLevel = 'ground';
                 this.grid = [];
                 this.gridSize = { rows: 15, cols: 20 };
                 this.inventoryOpen = false;
@@ -931,7 +1170,7 @@
                 this.stationConnections = [];
                 this.trains = [];
                 this.trainInterval = null;
-                
+
                 this.buildingTypes = {
                     station: { cost: 100, income: 10, emoji: '🚉', class: 'metro-station' },
                     line: { cost: 50, income: 0, emoji: '🛤️', class: 'metro-line' },
@@ -941,10 +1180,174 @@
                     skyscraper: { cost: 500, income: 60, emoji: '🏙️', class: 'skyscraper' },
                     cityoffice: { cost: 250, income: 35, emoji: '🏬', class: 'city-office' },
                     hotel: { cost: 400, income: 50, emoji: '🏨', class: 'hotel' },
-                    apartment: { cost: 150, income: 20, emoji: '🏠', class: 'apartment' }
+                    apartment: { cost: 150, income: 20, emoji: '🏠', class: 'apartment' },
+                    road: { cost: 30, income: 0, emoji: '🛣️', class: 'road' },
+                    freeway: { cost: 120, income: 15, emoji: '🏎️', class: 'freeway' },
+                    tunnel: { cost: 80, income: 5, emoji: '🚇', class: 'tunnel' }
                 };
 
+                this.initExtraBuildings();
+
                 this.init();
+            }
+
+            initExtraBuildings() {
+                const extras = [
+                    ['house', 'Suburban House', '🏡', 90, 12],
+                    ['townhouse', 'Townhouse', '🏘️', 140, 18],
+                    ['duplex', 'Duplex', '🏠', 130, 16],
+                    ['condo', 'Condo Tower', '🏢', 320, 42],
+                    ['loft', 'City Loft', '🏙️', 210, 28],
+                    ['bakery', 'Bakery', '🥐', 110, 15],
+                    ['cafe', 'Coffee Shop', '☕', 100, 14],
+                    ['diner', 'Diner', '🍔', 130, 18],
+                    ['supermarket', 'Supermarket', '🛒', 260, 35],
+                    ['pharmacy', 'Pharmacy', '💊', 150, 20],
+                    ['bookstore', 'Bookstore', '📚', 120, 16],
+                    ['bank', 'Bank', '🏦', 1000, 199],
+                    ['postoffice', 'Post Office', '📮', 140, 15],
+                    ['police', 'Police Station', '🚓', 280, 10],
+                    ['firestation', 'Fire Station', '🚒', 280, 10],
+                    ['hospital', 'Hospital', '🏥', 550, 45],
+                    ['clinic', 'Medical Clinic', '🩺', 220, 25],
+                    ['school', 'Elementary School', '🏫', 240, 15],
+                    ['highschool', 'High School', '🎓', 340, 20],
+                    ['university', 'University', '🏛️', 650, 70],
+                    ['library', 'Public Library', '📖', 180, 12],
+                    ['museum', 'City Museum', '🏺', 400, 45],
+                    ['theater', 'Theater', '🎭', 320, 40],
+                    ['cinema', 'Cinema', '🎬', 280, 36],
+                    ['stadium', 'Stadium', '🏟️', 800, 95],
+                    ['gym', 'Fitness Gym', '🏋️', 160, 22],
+                    ['park', 'City Park', '🌳', 80, 5],
+                    ['playground', 'Playground', '🛝', 70, 4],
+                    ['fountain', 'Fountain Plaza', '⛲', 110, 8],
+                    ['plaza', 'Town Plaza', '🏛️', 150, 12],
+                    ['gasstation', 'Gas Station', '⛽', 140, 20],
+                    ['carwash', 'Car Wash', '🚿', 110, 15],
+                    ['parking', 'Parking Garage', '🅿️', 200, 28],
+                    ['busstop', 'Bus Stop', '🚌', 60, 8],
+                    ['taxistand', 'Taxi Stand', '🚕', 75, 10],
+                    ['traindepot', 'Train Depot', '🚂', 300, 38],
+                    ['airport', 'Airport', '✈️', 1200, 150],
+                    ['helipad', 'Helipad', '🚁', 450, 55],
+                    ['warehouse', 'Warehouse', '📦', 220, 30],
+                    ['factory', 'Factory', '🏭', 380, 55],
+                    ['powerplant', 'Power Plant', '⚡', 500, 60],
+                    ['solarfarm', 'Solar Farm', '☀️', 350, 40],
+                    ['windturbine', 'Wind Turbine', '🌬️', 260, 30],
+                    ['watertower', 'Water Tower', '💧', 150, 12],
+                    ['recycling', 'Recycling Center', '♻️', 190, 22],
+                    ['techhub', 'Tech Hub', '💻', 480, 65],
+                    ['datacenter', 'Data Center', '🖥️', 600, 80],
+                    ['tvstation', 'TV Station', '📺', 420, 52],
+                    ['radiotower', 'Radio Tower', '📡', 240, 28],
+                    ['courthouse', 'Courthouse', '⚖️', 380, 30],
+                    ['cityhall', 'City Hall', '🏛️', 500, 40],
+                    ['embassy', 'Embassy', '🏳️', 450, 45],
+                    ['mall', 'Shopping Mall', '🛍️', 600, 85],
+                    ['boutique', 'Boutique', '👗', 150, 22],
+                    ['hardware', 'Hardware Store', '🔨', 160, 20],
+                    ['petshop', 'Pet Shop', '🐾', 120, 16],
+                    ['vetclinic', 'Vet Clinic', '🐶', 180, 24],
+                    ['barber', 'Barber Shop', '💈', 100, 14],
+                    ['salon', 'Beauty Salon', '💇', 130, 18],
+                    ['spa', 'Day Spa', '🧖', 220, 30],
+                    ['laundromat', 'Laundromat', '🧺', 110, 15],
+                    ['drycleaner', 'Dry Cleaner', '👔', 120, 16],
+                    ['florist', 'Florist', '💐', 95, 13],
+                    ['toystore', 'Toy Store', '🧸', 140, 19],
+                    ['musicshop', 'Music Shop', '🎸', 150, 20],
+                    ['artgallery', 'Art Gallery', '🖼️', 260, 34],
+                    ['arcade', 'Arcade', '🕹️', 180, 26],
+                    ['bowling', 'Bowling Alley', '🎳', 210, 28],
+                    ['icerink', 'Ice Rink', '⛸️', 250, 32],
+                    ['skatepark', 'Skate Park', '🛹', 120, 10],
+                    ['pool', 'Public Pool', '🏊', 200, 24],
+                    ['zoo', 'City Zoo', '🦁', 700, 90],
+                    ['aquarium', 'Aquarium', '🐠', 550, 70],
+                    ['botanical', 'Botanical Garden', '🌺', 300, 35],
+                    ['church', 'Church', '⛪', 220, 15],
+                    ['temple', 'Temple', '🛕', 240, 18],
+                    ['mosque', 'Mosque', '🕌', 240, 18],
+                    ['synagogue', 'Synagogue', '🕍', 240, 18],
+                    ['motel', 'Motel', '🛏️', 180, 24],
+                    ['resort', 'Resort', '🏖️', 650, 85],
+                    ['hostel', 'Hostel', '🎒', 130, 18],
+                    ['nightclub', 'Nightclub', '🪩', 260, 38],
+                    ['pub', 'Local Pub', '🍺', 150, 22],
+                    ['brewery', 'Brewery', '🍻', 280, 36],
+                    ['pizzashop', 'Pizza Shop', '🍕', 120, 18],
+                    ['sushibar', 'Sushi Bar', '🍣', 190, 26],
+                    ['tacostand', 'Taco Stand', '🌮', 85, 12],
+                    ['icecream', 'Ice Cream Shop', '🍦', 90, 13],
+                    ['foodtruck', 'Food Truck', '🚚', 75, 11],
+                    ['farmersmarket', 'Farmers Market', '🥕', 140, 20],
+                    ['greenhouse', 'Greenhouse', '🌿', 130, 16],
+                    ['farm', 'Urban Farm', '🚜', 180, 24],
+                    ['barn', 'Barn', '🏚️', 140, 18],
+                    ['silo', 'Grain Silo', '🌾', 120, 14],
+                    ['lighthouse', 'Lighthouse', '🗼', 280, 30],
+                    ['marina', 'Marina', '⛵', 420, 55],
+                    ['pier', 'Boardwalk Pier', '🎡', 360, 48],
+                    ['bridge', 'City Bridge', '🌉', 300, 25],
+                    ['overpass', 'Overpass', '🛣️', 220, 18],
+                    ['clocktower', 'Clock Tower', '🕰️', 250, 20],
+                    ['monument', 'City Monument', '🗽', 400, 40]
+                ];
+
+                const listEl = document.getElementById('extra-buildings-list');
+                extras.forEach(([key, label, emoji, cost, income]) => {
+                    this.buildingTypes[key] = { cost, income, emoji, class: key };
+                    if (listEl) {
+                        const btn = document.createElement('button');
+                        btn.className = 'building-btn';
+                        btn.dataset.building = key;
+                        btn.dataset.label = label.toLowerCase();
+                        btn.innerHTML = `${emoji} ${label}<div class="building-cost">Cost: $${cost} | Income: $${income}/s</div>`;
+                        listEl.appendChild(btn);
+                    }
+                });
+
+                const searchInput = document.getElementById('building-search');
+                if (searchInput && listEl) {
+                    searchInput.addEventListener('input', (e) => {
+                        const q = e.target.value.trim().toLowerCase();
+                        listEl.querySelectorAll('.building-btn').forEach(btn => {
+                            const match = !q || btn.dataset.label.includes(q) || btn.dataset.building.includes(q);
+                            btn.style.display = match ? '' : 'none';
+                        });
+                    });
+                }
+            }
+
+            setLevel(level) {
+                this.currentLevel = level === 'underground' ? 'underground' : 'ground';
+                for (let r = 0; r < this.gridSize.rows; r++) {
+                    for (let c = 0; c < this.gridSize.cols; c++) {
+                        const cell = this.grid[r][c];
+                        cell.buildings = cell.levels[this.currentLevel];
+                        this.updateCellDisplay(r, c);
+                    }
+                }
+                const board = document.getElementById('game-board');
+                if (board) {
+                    board.classList.toggle('level-underground', this.currentLevel === 'underground');
+                }
+                const lvlBtn = document.getElementById('level-toggle-btn');
+                if (lvlBtn) {
+                    lvlBtn.textContent = this.currentLevel === 'underground'
+                        ? '🚇 Level: Underground (↓/↑)'
+                        : '🌍 Level: On Ground (↓/↑)';
+                }
+                this.showNotification(
+                    this.currentLevel === 'underground' ? '🚇 Switched to Underground Level' : '🌍 Switched to On Ground Level',
+                    'success'
+                );
+            }
+
+            toggleLevel() {
+                this.setLevel(this.currentLevel === 'ground' ? 'underground' : 'ground');
             }
 
             init() {
@@ -953,7 +1356,7 @@
                 this.startIncomeLoop();
                 this.updateUI();
                 this.checkForSavedGame();
-                
+
                 // Initialize rail connections and trains
                 setTimeout(() => {
                     this.updateRailConnections();
@@ -974,11 +1377,12 @@
                         cell.className = 'grid-cell';
                         cell.dataset.row = row;
                         cell.dataset.col = col;
-                        
+
                         cell.addEventListener('click', () => this.handleCellClick(row, col));
-                        
+
                         gridElement.appendChild(cell);
-                        this.grid[row][col] = { buildings: [], element: cell };
+                        const levels = { ground: [], underground: [] };
+                        this.grid[row][col] = { levels, buildings: levels[this.currentLevel], element: cell };
                     }
                 }
             }
@@ -1040,15 +1444,15 @@
                     const inventoryBtn = document.getElementById('inventory-btn');
                     const projectPanel = document.getElementById('project-panel');
                     const projectBtn = document.getElementById('project-btn');
-                    
-                    if (this.inventoryOpen && 
-                        !inventoryPanel.contains(e.target) && 
+
+                    if (this.inventoryOpen &&
+                        !inventoryPanel.contains(e.target) &&
                         !inventoryBtn.contains(e.target)) {
                         this.closeInventory();
                     }
-                    
-                    if (this.projectPanelOpen && 
-                        !projectPanel.contains(e.target) && 
+
+                    if (this.projectPanelOpen &&
+                        !projectPanel.contains(e.target) &&
                         !projectBtn.contains(e.target)) {
                         this.closeProjectPanel();
                     }
@@ -1057,12 +1461,12 @@
 
             selectBuilding(type) {
                 this.selectedBuilding = type;
-                
+
                 // Update button states
                 document.querySelectorAll('.building-btn').forEach(btn => {
                     btn.classList.remove('selected-building');
                 });
-                
+
                 const selectedBtn = document.querySelector(`[data-building="${type}"]`);
                 if (selectedBtn) {
                     selectedBtn.classList.add('selected-building');
@@ -1084,7 +1488,7 @@
 
             handleCellClick(row, col) {
                 const cell = this.grid[row][col];
-                
+
                 if (!this.selectedBuilding) {
                     if (cell.buildings.length > 0) {
                         this.showBuildingInfo(cell);
@@ -1103,7 +1507,7 @@
                     this.demolishBuilding(row, col);
                     return;
                 }
-                
+
                 // Handle demolish stack mode
                 if (this.selectedBuilding === 'demolish-stack') {
                     if (cell.buildings.length === 0) {
@@ -1113,13 +1517,13 @@
                     this.demolishStack(row, col);
                     return;
                 }
-                
+
                 // Handle area demolish mode (coming soon)
                 if (this.selectedBuilding === 'demolish-area') {
                     this.showNotification('🗑️ Area Demolish feature coming soon! For now, use Single or Stack demolish.', 'error');
                     return;
                 }
-                
+
                 // Check if cell has a skyscraper - prevent building on top of skyscrapers
                 const hasSkyscraper = cell.buildings.some(building => building.type === 'skyscraper');
                 if (hasSkyscraper) {
@@ -1128,13 +1532,13 @@
                 }
 
                 const buildingType = this.buildingTypes[this.selectedBuilding];
-                
+
                 // Check if this is a multi-level building (city office or hotel)
                 if (this.selectedBuilding === 'cityoffice' || this.selectedBuilding === 'hotel') {
                     this.promptForLevels(row, col, this.selectedBuilding);
                     return;
                 }
-                
+
                 if (this.money < buildingType.cost) {
                     this.showNotification('Not enough money!', 'error');
                     return;
@@ -1146,15 +1550,15 @@
             promptForLevels(row, col, buildingType) {
                 const buildingData = this.buildingTypes[buildingType];
                 const buildingName = buildingType === 'cityoffice' ? 'City Office' : 'Hotel';
-                
+
                 // Calculate max levels based on available money
                 const maxLevels = Math.floor(this.money / buildingData.cost);
-                
+
                 if (maxLevels === 0) {
                     this.showNotification('Not enough money!', 'error');
                     return;
                 }
-                
+
                 const levels = prompt(
                     `How many levels of ${buildingName} would you like to build?\n` +
                     `Cost per level: $${buildingData.cost}\n` +
@@ -1162,34 +1566,34 @@
                     `Maximum levels: ${maxLevels}`,
                     '1'
                 );
-                
+
                 if (levels === null) {
                     // User cancelled
                     return;
                 }
-                
+
                 const numLevels = parseInt(levels);
-                
+
                 if (isNaN(numLevels) || numLevels < 1) {
                     this.showNotification('Please enter a valid number of levels!', 'error');
                     return;
                 }
-                
+
                 if (numLevels > maxLevels) {
                     this.showNotification(`Not enough money for ${numLevels} levels! Maximum: ${maxLevels}`, 'error');
                     return;
                 }
-                
+
                 const totalCost = numLevels * buildingData.cost;
-                
+
                 if (this.money < totalCost) {
                     this.showNotification('Not enough money!', 'error');
                     return;
                 }
-                
+
                 // Build multiple levels
                 this.buildMultipleLevels(row, col, buildingType, numLevels);
-                
+
                 // Debug: Verify the stack was built correctly
                 const cell = this.grid[row][col];
                 console.log(`Built ${numLevels} levels. Cell now has ${cell.buildings.length} buildings.`);
@@ -1199,35 +1603,35 @@
                 const buildingType = this.buildingTypes[type];
                 const cell = this.grid[row][col];
                 const totalCost = levels * buildingType.cost;
-                
+
                 // Deduct total money
                 this.money -= totalCost;
-                
+
                 // Add multiple buildings to stack
                 for (let i = 0; i < levels; i++) {
                     cell.buildings.push({ type, income: buildingType.income });
                 }
-                
+
                 // Update stats
                 this.buildings += levels;
                 this.income += buildingType.income * levels;
-                
+
                 // Population calculation based on building type
                 let populationPerLevel = 0;
                 if (type === 'cityoffice') populationPerLevel = 75;
                 else if (type === 'hotel') populationPerLevel = 120;
-                
+
                 this.population += populationPerLevel * levels;
-                
+
                 // Update visual representation - do this after all stats are updated
                 this.updateCellVisual(cell);
                 this.updateUI();
-                
+
                 const stackCount = cell.buildings.length;
                 const levelText = levels > 1 ? `${levels} levels` : '1 level';
                 const buildingName = type === 'cityoffice' ? 'City Office' : type === 'hotel' ? 'Hotel' : type;
                 this.showNotification(`Built ${levelText} of ${buildingType.emoji} ${buildingName}! Total in stack: ${stackCount}`, 'success');
-                
+
                 // Check if metro network just became active
                 const stationCount = this.countBuildingType('station');
                 const lineCount = this.countBuildingType('line');
@@ -1244,7 +1648,7 @@
 
                 // Deduct money
                 this.money -= buildingType.cost;
-                
+
                 // Add building to stack
                 cell.buildings.push({ type, income: buildingType.income });
 
@@ -1254,7 +1658,7 @@
                 // Update stats
                 this.buildings++;
                 this.income += buildingType.income;
-                
+
                 // Population calculation based on building type
                 if (type === 'station') this.population += 50;
                 else if (type === 'office') this.population += 100;
@@ -1266,7 +1670,7 @@
                 else this.population += 25;
 
                 this.updateUI();
-                
+
                 const stackCount = cell.buildings.length;
                 const stackText = stackCount > 1 ? ` (Stack: ${stackCount})` : '';
                 this.showNotification(`Built ${buildingType.emoji} ${type}!${stackText}`, 'success');
@@ -1292,7 +1696,7 @@
 
             demolishBuilding(row, col) {
                 const cell = this.grid[row][col];
-                
+
                 if (cell.buildings.length === 0) {
                     this.showNotification('No buildings to demolish!', 'error');
                     return;
@@ -1301,18 +1705,18 @@
                 // Remove the topmost building
                 const removedBuilding = cell.buildings.pop();
                 const buildingType = this.buildingTypes[removedBuilding.type];
-                
+
                 // Refund full building cost
                 const refund = buildingType.cost;
                 this.money += refund;
-                
+
                 // Update visual representation
                 this.updateCellVisual(cell);
 
                 // Update stats
                 this.buildings--;
                 this.income -= removedBuilding.income;
-                
+
                 // Remove population based on building type
                 if (removedBuilding.type === 'station') this.population -= 50;
                 else if (removedBuilding.type === 'office') this.population -= 100;
@@ -1327,7 +1731,7 @@
                 this.population = Math.max(0, this.population);
 
                 this.updateUI();
-                
+
                 const stackCount = cell.buildings.length;
                 const stackText = stackCount > 0 ? ` (${stackCount} remaining)` : '';
                 this.showNotification(`Demolished ${buildingType.emoji} ${removedBuilding.type}! Refund: $${refund}${stackText}`, 'success');
@@ -1353,14 +1757,14 @@
 
             demolishStack(row, col) {
                 const cell = this.grid[row][col];
-                
+
                 if (cell.buildings.length === 0) {
                     this.showNotification('No buildings to demolish!', 'error');
                     return;
                 }
 
                 const stackCount = cell.buildings.length;
-                
+
                 // Show confirmation dialog
                 const confirmDemolish = confirm(
                     `💥 Demolish entire stack?\n\n` +
@@ -1384,10 +1788,10 @@
                     const buildingType = this.buildingTypes[building.type];
                     totalRefund += buildingType.cost;
                     totalIncomeReduction += building.income;
-                    
+
                     // Count buildings for notification
                     buildingCounts[building.type] = (buildingCounts[building.type] || 0) + 1;
-                    
+
                     // Calculate population reduction
                     if (building.type === 'station') totalPopulationReduction += 50;
                     else if (building.type === 'office') totalPopulationReduction += 100;
@@ -1401,13 +1805,13 @@
 
                 // Clear the entire stack
                 cell.buildings = [];
-                
+
                 // Update stats
                 this.money += totalRefund;
                 this.buildings -= stackCount;
                 this.income -= totalIncomeReduction;
                 this.population -= totalPopulationReduction;
-                
+
                 // Ensure population doesn't go negative
                 this.population = Math.max(0, this.population);
 
@@ -1484,7 +1888,7 @@
 
             expandGrid() {
                 const expansionCost = 100;
-                
+
                 // Check if player has enough money
                 if (this.money < expansionCost) {
                     this.showNotification('❌ Not enough money to expand grid! Need $100', 'error');
@@ -1560,10 +1964,13 @@
 
                 // Always count station income
                 activeIncome += this.countBuildingType('station') * this.buildingTypes.station.income;
-                
-                // City buildings that always work
-                activeIncome += this.countBuildingType('apartment') * this.buildingTypes.apartment.income;
-                activeIncome += this.countBuildingType('cityoffice') * this.buildingTypes.cityoffice.income;
+
+                // City buildings & all extra buildings that always work
+                const metroRequired = new Set(['depot', 'office', 'hotel', 'skyscraper']);
+                for (const [type, data] of Object.entries(this.buildingTypes)) {
+                    if (type === 'station' || metroRequired.has(type) || !data.income) continue;
+                    activeIncome += this.countBuildingType(type) * data.income;
+                }
 
                 // Premium buildings that require metro network
                 if (isMetroNetworkActive) {
@@ -1602,10 +2009,10 @@
                 Object.keys(this.buildingTypes).forEach(type => {
                     const btn = document.querySelector(`[data-building="${type}"]`);
                     const cost = this.buildingTypes[type].cost;
-                    
+
                     if (btn) {
                         btn.disabled = this.money < cost;
-                        
+
                         // Visual indicator for buildings that require metro network
                         if ((type === 'depot' || type === 'office' || type === 'hotel' || type === 'skyscraper') && !isMetroNetworkActive) {
                             btn.style.opacity = '0.6';
@@ -1663,7 +2070,7 @@
                     this.buildings = 0;
                     this.income = 0;
                     this.selectedBuilding = null;
-                    
+
                     this.createGrid();
                     this.updateUI();
                     this.showNotification('City reset successfully!', 'success');
@@ -1683,14 +2090,14 @@
                     if (saveChoice) {
                         // User chose to save first
                         this.saveGame();
-                        
+
                         // Give a moment for the save notification to show, then ask to proceed
                         setTimeout(() => {
                             const proceedChoice = confirm(
                                 '💾 Game saved!\n\n' +
                                 'Now start the new project?'
                             );
-                            
+
                             if (proceedChoice) {
                                 this.startNewProject();
                             }
@@ -1701,7 +2108,7 @@
                             '⚠️ Are you sure you want to start a new project without saving?\n\n' +
                             'Your current progress will be lost!'
                         );
-                        
+
                         if (finalChoice) {
                             this.startNewProject();
                         }
@@ -1719,12 +2126,12 @@
                 this.income = 0;
                 this.selectedBuilding = null;
                 this.currentProjectName = 'Untitled Project';
-                
+
                 // Stop trains and clear connections
                 this.stopTrains();
                 this.railConnections = [];
                 this.stationConnections = [];
-                
+
                 // Clear existing station connection visuals
                 document.querySelectorAll('.station-connection').forEach(el => el.remove());
                 document.querySelectorAll('.connected-station').forEach(el => {
@@ -1732,7 +2139,7 @@
                     const indicator = el.querySelector('.connection-indicator');
                     if (indicator) indicator.remove();
                 });
-                
+
                 this.createGrid();
                 this.updateUI();
                 this.showNotification('🆕 New project started! Welcome to Metro City Builder!', 'success');
@@ -1740,6 +2147,7 @@
 
             updateNetworkStatus(isActive, stationCount, lineCount) {
                 const statusElement = document.getElementById('network-status');
+                if (!statusElement) return;
                 if (isActive) {
                     statusElement.textContent = 'Active ✅';
                     statusElement.style.color = '#4CAF50';
@@ -1752,7 +2160,7 @@
             toggleInventory() {
                 this.inventoryOpen = !this.inventoryOpen;
                 const panel = document.getElementById('inventory-panel');
-                
+
                 if (this.inventoryOpen) {
                     panel.classList.add('show');
                     this.updateInventory();
@@ -1791,7 +2199,7 @@
                 document.getElementById('skyscraper-count').textContent = skyscraperCount;
 
                 // Calculate total value
-                const totalValue = 
+                const totalValue =
                     stationCount * this.buildingTypes.station.cost +
                     lineCount * this.buildingTypes.line.cost +
                     depotCount * this.buildingTypes.depot.cost +
@@ -1820,7 +2228,7 @@
                 // Clear existing visual and connection styles
                 cell.element.innerHTML = '';
                 cell.element.classList.remove('connected-station');
-                
+
                 if (cell.buildings.length === 0) {
                     cell.element.classList.remove('occupied');
                     return;
@@ -1831,11 +2239,11 @@
                 // Show the topmost building
                 const topBuilding = cell.buildings[cell.buildings.length - 1];
                 const buildingType = this.buildingTypes[topBuilding.type];
-                
+
                 const building = document.createElement('div');
                 building.className = `building ${buildingType.class}`;
                 building.textContent = buildingType.emoji;
-                
+
                 // Add stack indicator if more than one building
                 if (cell.buildings.length > 1) {
                     const stackIndicator = document.createElement('div');
@@ -1848,14 +2256,14 @@
                 if (cell.buildings.length > 1) {
                     const layersContainer = document.createElement('div');
                     layersContainer.className = 'building-layers';
-                    
+
                     cell.buildings.forEach(b => {
                         const layer = document.createElement('div');
                         layer.className = 'layer-indicator';
                         layer.style.backgroundColor = this.getBuildingColor(b.type);
                         layersContainer.appendChild(layer);
                     });
-                    
+
                     building.appendChild(layersContainer);
                 }
 
@@ -1879,10 +2287,10 @@
 
             showBuildingInfo(cell) {
                 if (cell.buildings.length === 0) return;
-                
+
                 const buildingCounts = {};
                 let totalIncome = 0;
-                
+
                 cell.buildings.forEach(building => {
                     buildingCounts[building.type] = (buildingCounts[building.type] || 0) + 1;
                     totalIncome += building.income;
@@ -1893,11 +2301,11 @@
                     const emoji = this.buildingTypes[type].emoji;
                     info += `${emoji} ${type}: ${count}\n`;
                 });
-                
+
                 const stationCount = this.countBuildingType('station');
                 const lineCount = this.countBuildingType('line');
                 const isNetworkActive = stationCount >= 2 && lineCount >= 1;
-                
+
                 // Calculate actual income from this cell
                 let actualIncome = 0;
                 cell.buildings.forEach(building => {
@@ -1907,9 +2315,9 @@
                         actualIncome += building.income;
                     }
                 });
-                
+
                 info += `💵 Cell Income: $${actualIncome}/s`;
-                
+
                 this.showNotification(info, 'success');
             }
 
@@ -1918,7 +2326,7 @@
                 for (let row = 0; row < this.gridSize.rows; row++) {
                     for (let col = 0; col < this.gridSize.cols; col++) {
                         const cell = this.grid[row][col];
-                        
+
                         if (this.selectedBuilding === 'demolish' || this.selectedBuilding === 'demolish-stack' || this.selectedBuilding === 'demolish-area') {
                             if (cell.buildings.length > 0) {
                                 cell.element.classList.add('demolish-mode');
@@ -1949,7 +2357,7 @@
                 // Create connections between adjacent rails
                 railCells.forEach(rail => {
                     const { row, col, element } = rail;
-                    
+
                     // Check all 4 directions for adjacent rails
                     const directions = [
                         { dr: 0, dc: 1, class: 'rail-horizontal' },   // Right
@@ -1961,15 +2369,15 @@
                     directions.forEach(dir => {
                         const newRow = row + dir.dr;
                         const newCol = col + dir.dc;
-                        
-                        if (newRow >= 0 && newRow < this.gridSize.rows && 
+
+                        if (newRow >= 0 && newRow < this.gridSize.rows &&
                             newCol >= 0 && newCol < this.gridSize.cols) {
-                            
+
                             const adjacentCell = this.grid[newRow][newCol];
                             if (adjacentCell.buildings.some(building => building.type === 'line')) {
                                 // Create visual connection
                                 this.createRailConnection(rail, { row: newRow, col: newCol }, dir.class);
-                                
+
                                 // Store connection data
                                 this.railConnections.push({
                                     from: { row, col },
@@ -1985,10 +2393,10 @@
                 const gridElement = document.getElementById('game-grid');
                 const connection = document.createElement('div');
                 connection.className = `rail-connection ${connectionClass}`;
-                
+
                 const fromRect = fromRail.element.getBoundingClientRect();
                 const gridRect = gridElement.getBoundingClientRect();
-                
+
                 if (connectionClass === 'rail-horizontal') {
                     connection.style.left = `${fromRect.left - gridRect.left + fromRect.width}px`;
                     connection.style.top = `${fromRect.top - gridRect.top + fromRect.height / 2}px`;
@@ -1998,7 +2406,7 @@
                     connection.style.top = `${fromRect.top - gridRect.top + fromRect.height}px`;
                     connection.style.height = `2px`; // Gap between cells
                 }
-                
+
                 gridElement.appendChild(connection);
             }
 
@@ -2040,30 +2448,30 @@
             spawnTrain(stations) {
                 // Pick a random starting station
                 const startStation = stations[Math.floor(Math.random() * stations.length)];
-                
+
                 // Find connected stations via rail network
                 const connectedStations = this.findConnectedStations(startStation, stations);
-                
+
                 if (connectedStations.length === 0) return;
 
                 // Pick a random destination
                 const endStation = connectedStations[Math.floor(Math.random() * connectedStations.length)];
-                
+
                 // Create train element
                 const train = document.createElement('div');
                 train.className = 'train';
                 train.textContent = '🚇';
-                
+
                 // Position train at start station
                 const gridElement = document.getElementById('game-grid');
                 const startRect = startStation.element.getBoundingClientRect();
                 const gridRect = gridElement.getBoundingClientRect();
-                
+
                 train.style.left = `${startRect.left - gridRect.left}px`;
                 train.style.top = `${startRect.top - gridRect.top}px`;
-                
+
                 gridElement.appendChild(train);
-                
+
                 // Animate train to destination
                 this.animateTrainToDestination(train, startStation, endStation);
             }
@@ -2071,16 +2479,16 @@
             findConnectedStations(startStation, allStations) {
                 // Simple pathfinding - check if there's a rail path to other stations
                 const connected = [];
-                
+
                 allStations.forEach(station => {
                     if (station.row === startStation.row && station.col === startStation.col) return;
-                    
+
                     // Check if there's a rail path (simplified - adjacent or nearby rails)
                     if (this.hasRailPath(startStation, station)) {
                         connected.push(station);
                     }
                 });
-                
+
                 return connected;
             }
 
@@ -2088,12 +2496,12 @@
                 // Simplified path checking - look for rails in between
                 const rowDiff = Math.abs(to.row - from.row);
                 const colDiff = Math.abs(to.col - from.col);
-                
+
                 // Check horizontal path
                 if (rowDiff === 0 && colDiff > 1) {
                     const startCol = Math.min(from.col, to.col);
                     const endCol = Math.max(from.col, to.col);
-                    
+
                     for (let col = startCol + 1; col < endCol; col++) {
                         const cell = this.grid[from.row][col];
                         if (!cell.buildings.some(building => building.type === 'line')) {
@@ -2102,12 +2510,12 @@
                     }
                     return true;
                 }
-                
+
                 // Check vertical path
                 if (colDiff === 0 && rowDiff > 1) {
                     const startRow = Math.min(from.row, to.row);
                     const endRow = Math.max(from.row, to.row);
-                    
+
                     for (let row = startRow + 1; row < endRow; row++) {
                         const cell = this.grid[row][from.col];
                         if (!cell.buildings.some(building => building.type === 'line')) {
@@ -2116,12 +2524,12 @@
                     }
                     return true;
                 }
-                
+
                 // Adjacent stations
                 if ((rowDiff === 1 && colDiff === 0) || (rowDiff === 0 && colDiff === 1)) {
                     return true;
                 }
-                
+
                 return false;
             }
 
@@ -2129,16 +2537,16 @@
                 const startRect = start.element.getBoundingClientRect();
                 const endRect = end.element.getBoundingClientRect();
                 const gridRect = document.getElementById('game-grid').getBoundingClientRect();
-                
+
                 const startX = startRect.left - gridRect.left;
                 const startY = startRect.top - gridRect.top;
                 const endX = endRect.left - gridRect.left;
                 const endY = endRect.top - gridRect.top;
-                
+
                 train.style.transition = 'all 4s linear';
                 train.style.left = `${endX}px`;
                 train.style.top = `${endY}px`;
-                
+
                 // Remove train after animation
                 setTimeout(() => {
                     if (train.parentNode) {
@@ -2153,7 +2561,7 @@
                     clearInterval(this.trainInterval);
                     this.trainInterval = null;
                 }
-                
+
                 // Remove all existing trains
                 document.querySelectorAll('.train').forEach(train => train.remove());
                 this.trains = [];
@@ -2178,7 +2586,7 @@
 
                 // Group adjacent stations into connected clusters
                 const stationClusters = this.findStationClusters(stationCells);
-                
+
                 // Update visual representation for each cluster
                 stationClusters.forEach(cluster => {
                     if (cluster.length > 1) {
@@ -2221,7 +2629,7 @@
                 directions.forEach(dir => {
                     const newRow = station.row + dir.dr;
                     const newCol = station.col + dir.dc;
-                    
+
                     const adjacentStation = allStations.find(s => s.row === newRow && s.col === newCol);
                     if (adjacentStation) {
                         this.exploreStationCluster(adjacentStation, allStations, visited, cluster);
@@ -2231,7 +2639,7 @@
 
             visualizeStationCluster(cluster) {
                 const gridElement = document.getElementById('game-grid');
-                
+
                 // Calculate cluster bounds
                 const minRow = Math.min(...cluster.map(s => s.row));
                 const maxRow = Math.max(...cluster.map(s => s.row));
@@ -2241,33 +2649,33 @@
                 // Create connection overlay for the cluster
                 const connection = document.createElement('div');
                 connection.className = 'station-connection';
-                
+
                 // Get grid information for positioning
                 const gridRect = gridElement.getBoundingClientRect();
                 const firstCell = cluster[0].element;
                 const firstRect = firstCell.getBoundingClientRect();
-                
+
                 const cellWidth = firstRect.width;
                 const cellHeight = firstRect.height;
                 const gap = 2; // Grid gap
-                
+
                 // Calculate overlay position and size
                 const left = (minCol * (cellWidth + gap)) + 10; // Grid padding
                 const top = (minRow * (cellHeight + gap)) + 10; // Grid padding
                 const width = (maxCol - minCol + 1) * (cellWidth + gap) - gap;
                 const height = (maxRow - minRow + 1) * (cellHeight + gap) - gap;
-                
+
                 connection.style.left = `${left}px`;
                 connection.style.top = `${top}px`;
                 connection.style.width = `${width}px`;
                 connection.style.height = `${height}px`;
-                
+
                 gridElement.appendChild(connection);
 
                 // Add visual indicators to each station in the cluster
                 cluster.forEach(station => {
                     station.element.classList.add('connected-station');
-                    
+
                     // Add connection indicators
                     const stationBuilding = station.element.querySelector('.building');
                     if (stationBuilding && !stationBuilding.querySelector('.connection-indicator')) {
@@ -2326,10 +2734,10 @@
 
                     // Save to localStorage
                     localStorage.setItem('metroCityBuilderProjects', JSON.stringify(existingProjects));
-                    
+
                     const saveTime = new Date().toLocaleString();
                     this.showNotification(`💾 Project "${projectName}" saved successfully! (${saveTime})`, 'success');
-                    
+
                     // Update project panel if open
                     if (this.projectPanelOpen) {
                         this.updateProjectList();
@@ -2343,7 +2751,7 @@
             loadGame() {
                 try {
                     const savedData = localStorage.getItem('metroCityBuilderSave');
-                    
+
                     if (!savedData) {
                         this.showNotification('❌ No saved game found!', 'error');
                         return;
@@ -2351,7 +2759,7 @@
 
                     const saveData = JSON.parse(savedData);
                     const saveTime = new Date(saveData.timestamp).toLocaleString();
-                    
+
                     const confirmLoad = confirm(
                         `Load saved game from ${saveTime}?\n\n` +
                         `Saved stats:\n` +
@@ -2386,12 +2794,12 @@
 
                     // Update UI
                     this.updateUI();
-                    
+
                     // Update rail and station connections
                     this.updateRailConnections();
                     this.updateStationConnections();
                     this.checkAndStartTrains();
-                    
+
                     this.showNotification(`📂 Game loaded successfully! (${saveTime})`, 'success');
                 } catch (error) {
                     console.error('Load failed:', error);
@@ -2406,7 +2814,7 @@
                     try {
                         const saveData = JSON.parse(savedData);
                         const saveTime = new Date(saveData.timestamp).toLocaleString();
-                        
+
                         setTimeout(() => {
                             this.showNotification(`💾 Saved game found from ${saveTime}. Click Load Game to restore it.`, 'success');
                         }, 2000);
@@ -2414,7 +2822,7 @@
                         console.error('Error checking saved game:', error);
                     }
                 }
-                
+
                 // Also check for projects
                 const projects = this.getAllProjects();
                 if (Object.keys(projects).length > 0) {
@@ -2437,7 +2845,7 @@
             toggleProjectPanel() {
                 this.projectPanelOpen = !this.projectPanelOpen;
                 const panel = document.getElementById('project-panel');
-                
+
                 if (this.projectPanelOpen) {
                     panel.classList.add('show');
                     this.updateProjectList();
@@ -2454,7 +2862,7 @@
             updateProjectList() {
                 const projectList = document.getElementById('project-list');
                 const projects = this.getAllProjects();
-                
+
                 if (Object.keys(projects).length === 0) {
                     projectList.innerHTML = '<div class="no-projects">No saved projects found</div>';
                     return;
@@ -2464,10 +2872,14 @@
                 Object.entries(projects).forEach(([name, data]) => {
                     const saveTime = new Date(data.timestamp).toLocaleString();
                     const isCurrent = name === this.currentProjectName;
-                    
+
+                    const isDeviceLocked = Boolean(data.deviceCredentialId);
+                    const isPinLocked = Boolean(data.pin);
+                    const isLocked = isDeviceLocked || isPinLocked;
+                    const lockIcon = isDeviceLocked ? '🔐 ' : (isPinLocked ? '🔒 ' : '');
                     html += `
                         <div class="project-item ${isCurrent ? 'current' : ''}" data-project-name="${name}">
-                            <div class="project-name">${name} ${isCurrent ? '(Current)' : ''}</div>
+                            <div class="project-name">${lockIcon}${name} ${isCurrent ? '(Current)' : ''}</div>
                             <div class="project-stats">
                                 💰 $${data.money} | 👥 ${data.population} | 🏢 ${data.buildings}
                             </div>
@@ -2475,6 +2887,9 @@
                             <div class="project-actions">
                                 <button class="project-action-btn load" onclick="game.loadProject('${name}')">
                                     📂 Load
+                                </button>
+                                <button class="project-action-btn lock" onclick="game.toggleCityLock('${name}')" title="Protect city with PIN">
+                                    ${isLocked ? '🔓 Unlock' : '🔒 Lock'}
                                 </button>
                                 <button class="project-action-btn rename" onclick="game.renameProject('${name}')">
                                     ✏️ Rename
@@ -2490,18 +2905,108 @@
                 projectList.innerHTML = html;
             }
 
-            loadProject(projectName) {
+            async verifyCityPin(projectName) {
+                const projects = this.getAllProjects();
+                const projectData = projects[projectName];
+                if (!projectData) return true;
+
+                if (projectData.deviceCredentialId) {
+                    if (!window.PublicKeyCredential) {
+                        this.showNotification('❌ Device auth not supported in this browser.', 'error');
+                        return false;
+                    }
+                    try {
+                        const rawId = Uint8Array.from(atob(projectData.deviceCredentialId.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+                        const challenge = crypto.getRandomValues(new Uint8Array(32));
+                        await navigator.credentials.get({
+                            publicKey: {
+                                challenge,
+                                allowCredentials: [{ id: rawId, type: 'public-key' }],
+                                userVerification: 'preferred',
+                                timeout: 60000
+                            }
+                        });
+                        return true;
+                    } catch (err) {
+                        this.showNotification('❌ Device authentication failed or cancelled.', 'error');
+                        return false;
+                    }
+                }
+
+                if (!projectData.pin) return true;
+                const entered = prompt(`🔒 "${projectName}" is protected.\nEnter PIN to continue:`);
+                if (entered === null) return false;
+                if (entered !== projectData.pin) {
+                    this.showNotification('❌ Incorrect PIN!', 'error');
+                    return false;
+                }
+                return true;
+            }
+
+            async toggleCityLock(projectName) {
+                const projects = this.getAllProjects();
+                const projectData = projects[projectName];
+                if (!projectData) return;
+
+                if (projectData.pin || projectData.deviceCredentialId) {
+                    if (!(await this.verifyCityPin(projectName))) return;
+                    delete projectData.pin;
+                    delete projectData.deviceCredentialId;
+                    localStorage.setItem('metroCityBuilderProjects', JSON.stringify(projects));
+                    this.updateProjectList();
+                    this.showNotification(`🔓 "${projectName}" unlocked!`, 'success');
+                } else {
+                    const useDevice = window.PublicKeyCredential && confirm(
+                        `Protect "${projectName}" with External Device / Biometrics (WebAuthn)?\n\n` +
+                        `OK = Device Authentication\nCancel = PIN`
+                    );
+                    if (useDevice) {
+                        try {
+                            const challenge = crypto.getRandomValues(new Uint8Array(32));
+                            const userId = crypto.getRandomValues(new Uint8Array(16));
+                            const cred = await navigator.credentials.create({
+                                publicKey: {
+                                    challenge,
+                                    rp: { name: 'Metro City Builder' },
+                                    user: { id: userId, name: projectName, displayName: projectName },
+                                    pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+                                    authenticatorSelection: { userVerification: 'preferred' },
+                                    timeout: 60000
+                                }
+                            });
+                            const bytes = new Uint8Array(cred.rawId);
+                            const b64 = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+                            projectData.deviceCredentialId = b64;
+                            localStorage.setItem('metroCityBuilderProjects', JSON.stringify(projects));
+                            this.updateProjectList();
+                            this.showNotification(`🔐 "${projectName}" protected with Device Auth!`, 'success');
+                        } catch (err) {
+                            this.showNotification('❌ Device registration cancelled or failed.', 'error');
+                        }
+                    } else {
+                        const newPin = prompt(`🔒 Set a PIN to protect "${projectName}":`);
+                        if (!newPin || !newPin.trim()) return;
+                        projectData.pin = newPin.trim();
+                        localStorage.setItem('metroCityBuilderProjects', JSON.stringify(projects));
+                        this.updateProjectList();
+                        this.showNotification(`🔒 "${projectName}" is now PIN-protected!`, 'success');
+                    }
+                }
+            }
+
+            async loadProject(projectName) {
+                if (!(await this.verifyCityPin(projectName))) return;
                 try {
                     const projects = this.getAllProjects();
                     const projectData = projects[projectName];
-                    
+
                     if (!projectData) {
                         this.showNotification('❌ Project not found!', 'error');
                         return;
                     }
 
                     const saveTime = new Date(projectData.timestamp).toLocaleString();
-                    
+
                     const confirmLoad = confirm(
                         `Load project "${projectName}"?\n\n` +
                         `Saved: ${saveTime}\n` +
@@ -2538,14 +3043,14 @@
                     // Update UI
                     this.updateUI();
                     this.updateProjectList();
-                    
+
                     // Restart rail connections, station connections, and trains
                     setTimeout(() => {
                         this.updateRailConnections();
                         this.updateStationConnections();
                         this.checkAndStartTrains();
                     }, 500);
-                    
+
                     this.showNotification(`📂 Project "${projectName}" loaded successfully!`, 'success');
                 } catch (error) {
                     console.error('Load failed:', error);
@@ -2553,16 +3058,17 @@
                 }
             }
 
-            renameProject(oldName) {
+            async renameProject(oldName) {
+                if (!(await this.verifyCityPin(oldName))) return;
                 const newName = prompt(`Rename project "${oldName}" to:`, oldName);
-                
+
                 if (!newName || newName.trim() === '' || newName.trim() === oldName) {
                     return;
                 }
 
                 const trimmedName = newName.trim();
                 const projects = this.getAllProjects();
-                
+
                 if (projects[trimmedName]) {
                     this.showNotification('❌ A project with that name already exists!', 'error');
                     return;
@@ -2583,7 +3089,8 @@
                 this.showNotification(`✏️ Project renamed to "${trimmedName}"!`, 'success');
             }
 
-            deleteProject(projectName) {
+            async deleteProject(projectName) {
+                if (!(await this.verifyCityPin(projectName))) return;
                 const confirmDelete = confirm(
                     `Delete project "${projectName}"?\n\n` +
                     `This action cannot be undone!`
@@ -2611,7 +3118,222 @@
         let game; // Global reference for project management
         window.addEventListener('DOMContentLoaded', () => {
             game = new MetroCityBuilder();
+            initSteamDeckController();
         });
+
+        // Steam Deck Gamepad & Keyboard Controller Support
+        function initSteamDeckController() {
+            const ROWS = 15;
+            const COLS = 20;
+            let cursorRow = 7;
+            let cursorCol = 10;
+            let prevButtons = [];
+            let lastMoveTime = 0;
+            const MOVE_REPEAT_MS = 140;
+            const DEADZONE = 0.35;
+
+            const hud = document.getElementById('steamdeck-hud');
+            const statusEl = document.getElementById('deck-status');
+
+            function getCell(r, c) {
+                return document.querySelector(`.grid-cell[data-row="${r}"][data-col="${c}"]`);
+            }
+
+            function updateCursorVisual() {
+                document.querySelectorAll('.grid-cell.deck-cursor').forEach(el => {
+                    el.classList.remove('deck-cursor');
+                });
+                const cell = getCell(cursorRow, cursorCol);
+                if (cell) {
+                    cell.classList.add('deck-cursor');
+                }
+            }
+
+            function moveCursor(dr, dc) {
+                cursorRow = Math.max(0, Math.min(ROWS - 1, cursorRow + dr));
+                cursorCol = Math.max(0, Math.min(COLS - 1, cursorCol + dc));
+                updateCursorVisual();
+            }
+
+            function cycleBuilding(dir) {
+                const buttons = Array.from(document.querySelectorAll('.building-btn[data-building]'));
+                if (!buttons.length) return;
+                let idx = buttons.findIndex(b => b.dataset.building === game.selectedBuilding);
+                if (idx === -1) {
+                    idx = dir > 0 ? 0 : buttons.length - 1;
+                } else {
+                    idx = (idx + dir + buttons.length) % buttons.length;
+                }
+                const targetBtn = buttons[idx];
+                if (targetBtn) {
+                    targetBtn.click();
+                    targetBtn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                }
+            }
+
+            function toggleBuildMenu() {
+                const sidebar = document.querySelector('.sidebar');
+                const btn = document.getElementById('toggle-build-menu-btn');
+                if (!sidebar) return;
+                const isOpen = sidebar.classList.toggle('open');
+                if (btn) btn.classList.toggle('active', isOpen);
+            }
+
+            document.getElementById('toggle-build-menu-btn')?.addEventListener('click', toggleBuildMenu);
+            document.getElementById('level-toggle-btn')?.addEventListener('click', () => game.toggleLevel());
+            document.getElementById('close-game-btn')?.addEventListener('click', () => {
+                window.close();
+                setTimeout(() => {
+                    if (!window.closed) {
+                        window.open('', '_self')?.close();
+                        game.showNotification('Close the browser tab to exit the game.', 'error');
+                    }
+                }, 150);
+            });
+
+            function cancelOrClose() {
+                const sidebar = document.querySelector('.sidebar');
+                if (sidebar && sidebar.classList.contains('open')) {
+                    toggleBuildMenu();
+                    return;
+                }
+                const invPanel = document.getElementById('inventory-panel');
+                const projPanel = document.getElementById('project-panel');
+                if (invPanel && invPanel.style.display === 'block') {
+                    document.getElementById('close-inventory')?.click();
+                    return;
+                }
+                if (projPanel && projPanel.style.display === 'block') {
+                    document.getElementById('close-project-panel')?.click();
+                    return;
+                }
+                game.selectedBuilding = null;
+                document.querySelectorAll('.building-btn').forEach(b => b.classList.remove('selected'));
+                game.showNotification('Selection cleared', 'success');
+            }
+
+            function toggleDemolish() {
+                const demolishBtn = document.getElementById('demolish-btn');
+                if (game.selectedBuilding === 'demolish') {
+                    cancelOrClose();
+                } else if (demolishBtn) {
+                    demolishBtn.click();
+                    demolishBtn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                }
+            }
+
+            function handleActionA() {
+                if (!game.selectedBuilding) {
+                    cycleBuilding(1);
+                    return;
+                }
+                game.handleCellClick(cursorRow, cursorCol);
+            }
+
+            // Sync cursor when user taps/clicks a cell
+            document.getElementById('grid')?.addEventListener('click', (e) => {
+                const cell = e.target.closest('.grid-cell');
+                if (cell) {
+                    cursorRow = parseInt(cell.dataset.row, 10);
+                    cursorCol = parseInt(cell.dataset.col, 10);
+                    updateCursorVisual();
+                }
+            });
+
+            // Keyboard fallback / testing
+            window.addEventListener('keydown', (e) => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+                switch (e.key) {
+                    case 'ArrowUp': case 'w': case 'W': e.preventDefault(); moveCursor(-1, 0); break;
+                    case 'ArrowDown': case 's': case 'S': e.preventDefault(); moveCursor(1, 0); break;
+                    case 'ArrowLeft': case 'a': case 'A': e.preventDefault(); moveCursor(0, -1); break;
+                    case 'ArrowRight': case 'd': case 'D': e.preventDefault(); moveCursor(0, 1); break;
+                    case 'Enter': case ' ': e.preventDefault(); handleActionA(); break;
+                    case 'Escape': e.preventDefault(); cancelOrClose(); break;
+                    case 'q': case 'Q': e.preventDefault(); cycleBuilding(-1); break;
+                    case 'e': case 'E': e.preventDefault(); cycleBuilding(1); break;
+                    case 'x': case 'X': e.preventDefault(); toggleDemolish(); break;
+                    case 'm': case 'M': e.preventDefault(); toggleBuildMenu(); break;
+                    case 'Tab': e.preventDefault(); game.toggleLevel(); break;
+                }
+            });
+
+            window.addEventListener('gamepadconnected', (e) => {
+                if (statusEl) {
+                    statusEl.textContent = `🎮 ${e.gamepad.id.slice(0, 26)}`;
+                    statusEl.classList.add('connected');
+                }
+                updateCursorVisual();
+            });
+
+            window.addEventListener('gamepaddisconnected', () => {
+                if (statusEl) {
+                    statusEl.textContent = '🎮 Touch / Keyboard';
+                    statusEl.classList.remove('connected');
+                }
+            });
+
+            function pollGamepad(now) {
+                const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+                const gp = Array.from(gamepads).find(g => g && g.connected);
+
+                if (gp) {
+                    if (statusEl && !statusEl.classList.contains('connected')) {
+                        statusEl.textContent = `🎮 ${gp.id.slice(0, 26)}`;
+                        statusEl.classList.add('connected');
+                    }
+
+                    const pressed = (i) => Boolean(gp.buttons[i] && gp.buttons[i].pressed);
+                    const justPressed = (i) => pressed(i) && !prevButtons[i];
+
+                    // D-Pad (12=Up, 13=Down, 14=Left, 15=Right) + Left Stick (axes 0, 1)
+                    let dr = 0, dc = 0;
+                    if (pressed(12) || (gp.axes[1] || 0) < -DEADZONE) dr = -1;
+                    else if (pressed(13) || (gp.axes[1] || 0) > DEADZONE) dr = 1;
+                    if (pressed(14) || (gp.axes[0] || 0) < -DEADZONE) dc = -1;
+                    else if (pressed(15) || (gp.axes[0] || 0) > DEADZONE) dc = 1;
+
+                    if ((dr !== 0 || dc !== 0) && (now - lastMoveTime >= MOVE_REPEAT_MS)) {
+                        moveCursor(dr, dc);
+                        lastMoveTime = now;
+                    }
+
+                    if (justPressed(0)) handleActionA();          // A: Place
+                    if (justPressed(1)) cancelOrClose();          // B: Cancel / Close
+                    if (justPressed(2)) toggleDemolish();         // X: Demolish
+                    if (justPressed(3)) document.getElementById('inventory-btn')?.click(); // Y: Inventory
+                    if (justPressed(4)) cycleBuilding(-1);        // LB: Prev Building
+                    if (justPressed(5)) cycleBuilding(1);         // RB: Next Building
+                    if (justPressed(6) || justPressed(7)) game.toggleLevel(); // LT/RT: Switch Level
+                    if (justPressed(10)) cycleBuilding(-1);       // L3: Up 1 item
+                    if (justPressed(16)) cycleBuilding(1);        // L4: Down 1 item
+                    if (justPressed(8)) hud?.classList.toggle('hidden'); // View: Toggle HUD
+                    if (justPressed(9)) toggleBuildMenu();        // Menu: Open/Close Build Menu
+
+                    prevButtons = gp.buttons.map(b => Boolean(b && b.pressed));
+                }
+
+                requestAnimationFrame(pollGamepad);
+            }
+
+            updateCursorVisual();
+            requestAnimationFrame(pollGamepad);
+        }
     </script>
+    <div id="steamdeck-hud">
+        <div class="deck-hints">
+            <span class="deck-hint"><span class="deck-btn">D-Pad/Stick</span> Move</span>
+            <span class="deck-hint"><span class="deck-btn a">A</span> Place</span>
+            <span class="deck-hint"><span class="deck-btn b">B</span> Cancel</span>
+            <span class="deck-hint"><span class="deck-btn x">X</span> Demolish</span>
+            <span class="deck-hint"><span class="deck-btn y">Y</span> Inventory</span>
+            <span class="deck-hint"><span class="deck-btn">LB/RB</span> Switch Building</span>
+            <span class="deck-hint"><span class="deck-btn">L3/L4</span> Prev/Next Item</span>
+            <span class="deck-hint"><span class="deck-btn">↓/↑</span> Level</span>
+            <span class="deck-hint"><span class="deck-btn">Menu</span> Build Menu</span>
+        </div>
+        <div id="deck-status">🎮 Touch / Keyboard</div>
+    </div>
 </body>
+
 </html>
