@@ -694,6 +694,23 @@
     doneBtn.onclick = () => {
       resultOverlay.style.display = 'none';
     };
+
+    // Monthly export trigger (no API keys on the site)
+    (function triggerMonthlyExport() {
+      const TWENTY_EIGHT_DAYS_MS = 28 * 24 * 60 * 60 * 1000;
+      const lastRun = Number(localStorage.getItem('lastMonthlyExport') || 0);
+      if (Date.now() - lastRun < TWENTY_EIGHT_DAYS_MS) return;
+
+      fetch('https://monthly-product-export.onrender.com/export-products', {
+        method: 'POST',
+      })
+        .then((res) => {
+          if (res.ok || res.status === 429) {
+            localStorage.setItem('lastMonthlyExport', String(Date.now()));
+          }
+        })
+        .catch(() => {});
+    })();
   </script>
 </body>
 </html>
