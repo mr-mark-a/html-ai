@@ -1,0 +1,33 @@
+name: Monthly Product Export
+
+on:
+  schedule:
+    # Runs at 00:00 UTC on the 1st of every month
+    - cron: '0 0 1 * *'
+  # Lets you click "Run workflow" manually to test anytime
+  workflow_dispatch:
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run product export
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ONEDRIVE_WEBHOOK_URL: ${{ secrets.ONEDRIVE_WEBHOOK_URL }}
+          MS_CLIENT_ID: ${{ secrets.MS_CLIENT_ID }}
+          MS_CLIENT_SECRET: ${{ secrets.MS_CLIENT_SECRET }}
+          MS_REFRESH_TOKEN: ${{ secrets.MS_REFRESH_TOKEN }}
+          ONEDRIVE_FILE_ID: ${{ secrets.ONEDRIVE_FILE_ID }}
+        run: node export-products.js
