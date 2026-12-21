@@ -117,8 +117,53 @@
             padding: 30px;
         }
 
-        .editor-container.active, .disk-container.active, .zipbig-container.active {
+        .editor-container.active, .disk-container.active, .zipbig-container.active, .picture-container.active {
             display: block;
+        }
+        .picture-container {
+            display: none;
+            padding: 30px;
+        }
+        .picture-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        @media (max-width: 768px) {
+            .picture-grid { grid-template-columns: 1fr; }
+        }
+        .picture-card {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .picture-preview-box {
+            background: #fff;
+            border: 1px dashed #ced4da;
+            border-radius: 8px;
+            min-height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 10px;
+        }
+        .picture-preview-box img {
+            max-width: 100%;
+            max-height: 280px;
+            object-fit: contain;
+        }
+        .picture-controls-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .picture-controls-row .form-group {
+            flex: 1;
+            min-width: 120px;
         }
 
         .toolbar {
@@ -369,6 +414,7 @@
             <button class="mode-btn active" onclick="switchMode('file')">📁 File Editor</button>
             <button class="mode-btn" onclick="switchMode('disk')">🗂️ Disk & Partition Manager</button>
             <button class="mode-btn" onclick="switchMode('zipbig')">📦 ZipBig Archive Hub</button>
+            <button class="mode-btn" onclick="switchMode('picture')">🖼️ Picture Resizer</button>
         </div>
 
         <div class="upload-section" id="uploadSection">
@@ -445,6 +491,94 @@
                 </div>
                 <div style="margin-top: 25px; text-align: center;">
                     <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="executeZipBig()">⚡ Compress & Download Archive</button>
+                </div>
+            </div>
+        </div>
+        <div class="picture-container" id="pictureContainer">
+            <div class="zipbig-panel" style="max-width: 960px; margin: 0 auto;">
+                <div class="zipbig-title">🖼️ Picture All-Formats Resizer</div>
+                <div class="upload-zone" id="pictureUploadZone" style="padding: 28px; margin-bottom: 20px;">
+                    <div class="upload-icon" style="font-size: 2.2em;">🖼️</div>
+                    <div class="upload-text">Drop any picture here or click to browse</div>
+                    <div class="upload-subtext">Supports PNG, JPEG, WebP, GIF, BMP, SVG, AVIF, ICO, TIFF &amp; more</div>
+                    <input type="file" id="pictureFileInput" accept="image/*,.svg,.ico,.bmp,.tiff,.tif,.avif,.heic,.heif,.webp,.gif,.png,.jpg,.jpeg" style="display:none">
+                </div>
+
+                <div class="picture-controls-row">
+                    <div class="form-group">
+                        <label>Width (px):</label>
+                        <input type="number" id="picWidth" min="1" max="16384" placeholder="Width" oninput="onPictureDimensionInput('w')">
+                    </div>
+                    <div class="form-group">
+                        <label>Height (px):</label>
+                        <input type="number" id="picHeight" min="1" max="16384" placeholder="Height" oninput="onPictureDimensionInput('h')">
+                    </div>
+                    <div class="form-group" style="flex: 0 0 auto; min-width: 150px;">
+                        <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                            <input type="checkbox" id="picLockAspect" checked> Lock Aspect Ratio
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>Output Format:</label>
+                        <select id="picOutputFormat" onchange="onPictureFormatChange()">
+                            <option value="image/png">PNG (.png)</option>
+                            <option value="image/jpeg">JPEG (.jpg)</option>
+                            <option value="image/webp">WebP (.webp)</option>
+                            <option value="image/avif">AVIF (.avif)</option>
+                            <option value="image/bmp">BMP (.bmp)</option>
+                            <option value="image/x-icon">ICO (.ico)</option>
+                            <option value="image/gif">GIF (.gif)</option>
+                            <option value="image/svg+xml">SVG (.svg)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="picQualityGroup" style="display:none;">
+                        <label>Quality: <span id="picQualityVal">92</span>%</label>
+                        <input type="range" id="picQuality" min="10" max="100" value="92" oninput="document.getElementById('picQualityVal').textContent=this.value">
+                    </div>
+                </div>
+
+                <div class="toolbar" style="margin-top: 10px; border-radius: 8px;">
+                    <div class="toolbar-section" style="flex-wrap: wrap;">
+                        <span class="toolbar-label">Scale:</span>
+                        <button class="btn btn-sm btn-secondary" onclick="scalePicture(0.25)">25%</button>
+                        <button class="btn btn-sm btn-secondary" onclick="scalePicture(0.5)">50%</button>
+                        <button class="btn btn-sm btn-secondary" onclick="scalePicture(0.75)">75%</button>
+                        <button class="btn btn-sm btn-secondary" onclick="scalePicture(1)">100%</button>
+                        <button class="btn btn-sm btn-secondary" onclick="scalePicture(1.5)">150%</button>
+                        <button class="btn btn-sm btn-secondary" onclick="scalePicture(2)">200%</button>
+                    </div>
+                    <div class="toolbar-section" style="flex-wrap: wrap;">
+                        <span class="toolbar-label">Presets:</span>
+                        <button class="btn btn-sm btn-info" onclick="setPicturePreset(1920,1080)">1920×1080</button>
+                        <button class="btn btn-sm btn-info" onclick="setPicturePreset(1280,720)">1280×720</button>
+                        <button class="btn btn-sm btn-info" onclick="setPicturePreset(512,512)">512×512</button>
+                        <button class="btn btn-sm btn-info" onclick="setPicturePreset(256,256)">256×256</button>
+                        <button class="btn btn-sm btn-info" onclick="setPicturePreset(64,64)">64×64</button>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top: 15px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="resizePicturePreview()">📐 Resize &amp; Preview</button>
+                    <button class="btn btn-success" id="picDownloadBtn" onclick="downloadResizedPicture()" disabled>💾 Download Resized Picture</button>
+                </div>
+
+                <div id="picStatus" class="archive-preview" style="margin-top: 12px;">No picture loaded.</div>
+
+                <div class="picture-grid">
+                    <div class="picture-card">
+                        <div style="font-weight:600; margin-bottom:8px;">Original</div>
+                        <div class="picture-preview-box" id="picOriginalBox">
+                            <span style="color:#868e96;">No image</span>
+                        </div>
+                        <div id="picOriginalMeta" class="archive-preview" style="margin-top:8px;">—</div>
+                    </div>
+                    <div class="picture-card">
+                        <div style="font-weight:600; margin-bottom:8px;">Resized Output</div>
+                        <div class="picture-preview-box" id="picResizedBox">
+                            <span style="color:#868e96;">Click "Resize &amp; Preview"</span>
+                        </div>
+                        <div id="picResizedMeta" class="archive-preview" style="margin-top:8px;">—</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -545,6 +679,7 @@
             document.getElementById('editorContainer').classList.remove('active');
             document.getElementById('diskContainer').classList.remove('active');
             document.getElementById('zipbigContainer').classList.remove('active');
+            document.getElementById('pictureContainer').classList.remove('active');
 
             if (mode === 'file') {
                 event.currentTarget.classList.add('active');
@@ -556,6 +691,9 @@
             } else if (mode === 'zipbig') {
                 event.currentTarget.classList.add('active');
                 document.getElementById('zipbigContainer').classList.add('active');
+            } else if (mode === 'picture') {
+                event.currentTarget.classList.add('active');
+                document.getElementById('pictureContainer').classList.add('active');
             }
         }
 
@@ -942,6 +1080,241 @@
             const a = document.createElement('a');
             a.href = url;
             a.download = 'file-pro-export.txt';
+            a.click();
+        }
+
+        // Picture All-Formats Resizer
+        let picState = {
+            img: null,
+            origWidth: 0,
+            origHeight: 0,
+            fileName: 'picture',
+            fileType: '',
+            fileSize: 0,
+            resizedBlob: null,
+            resizedUrl: null,
+            resizedExt: 'png'
+        };
+
+        const picUploadZone = document.getElementById('pictureUploadZone');
+        const picFileInput = document.getElementById('pictureFileInput');
+
+        picUploadZone.addEventListener('click', () => picFileInput.click());
+        picUploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            picUploadZone.classList.add('dragover');
+        });
+        picUploadZone.addEventListener('dragleave', () => picUploadZone.classList.remove('dragover'));
+        picUploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            picUploadZone.classList.remove('dragover');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                loadPictureFile(e.dataTransfer.files[0]);
+            }
+        });
+        picFileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                loadPictureFile(e.target.files[0]);
+            }
+        });
+
+        function formatBytes(bytes) {
+            if (!bytes) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return (bytes / Math.pow(k, i)).toFixed(1) + ' ' + sizes[i];
+        }
+
+        function loadPictureFile(file) {
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                let w = img.naturalWidth || img.width || 512;
+                let h = img.naturalHeight || img.height || 512;
+                picState.img = img;
+                picState.origWidth = w;
+                picState.origHeight = h;
+                picState.fileName = file.name.replace(/\.[^.]+$/, '') || 'picture';
+                picState.fileType = file.type || (file.name.split('.').pop() || 'unknown').toUpperCase();
+                picState.fileSize = file.size;
+
+                document.getElementById('picWidth').value = w;
+                document.getElementById('picHeight').value = h;
+                document.getElementById('picOriginalBox').innerHTML = `<img src="${url}" alt="Original">`;
+                document.getElementById('picOriginalMeta').textContent = `${file.name} • ${w}×${h}px • ${formatBytes(file.size)}`;
+                document.getElementById('picStatus').textContent = `Loaded "${file.name}" (${w}×${h}). Choose dimensions & format, then click Resize & Preview.`;
+                document.getElementById('picResizedBox').innerHTML = '<span style="color:#868e96;">Click "Resize &amp; Preview"</span>';
+                document.getElementById('picResizedMeta').textContent = '—';
+                document.getElementById('picDownloadBtn').disabled = true;
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(url);
+                document.getElementById('picStatus').textContent = `Could not decode "${file.name}" in this browser. Try PNG, JPEG, WebP, GIF, BMP, SVG, AVIF, or ICO.`;
+            };
+            img.src = url;
+        }
+
+        function onPictureDimensionInput(changed) {
+            if (!picState.img || !document.getElementById('picLockAspect').checked) return;
+            const ratio = picState.origWidth / picState.origHeight;
+            if (changed === 'w') {
+                const w = parseInt(document.getElementById('picWidth').value, 10);
+                if (w > 0) document.getElementById('picHeight').value = Math.max(1, Math.round(w / ratio));
+            } else {
+                const h = parseInt(document.getElementById('picHeight').value, 10);
+                if (h > 0) document.getElementById('picWidth').value = Math.max(1, Math.round(h * ratio));
+            }
+        }
+
+        function scalePicture(factor) {
+            if (!picState.img) return;
+            document.getElementById('picWidth').value = Math.max(1, Math.round(picState.origWidth * factor));
+            document.getElementById('picHeight').value = Math.max(1, Math.round(picState.origHeight * factor));
+        }
+
+        function setPicturePreset(w, h) {
+            document.getElementById('picWidth').value = w;
+            document.getElementById('picHeight').value = h;
+        }
+
+        function onPictureFormatChange() {
+            const fmt = document.getElementById('picOutputFormat').value;
+            const lossy = fmt === 'image/jpeg' || fmt === 'image/webp' || fmt === 'image/avif';
+            document.getElementById('picQualityGroup').style.display = lossy ? 'flex' : 'none';
+        }
+
+        function encodeCanvasToBmpBlob(canvas) {
+            const ctx = canvas.getContext('2d');
+            const { width, height } = canvas;
+            const imgData = ctx.getImageData(0, 0, width, height).data;
+            const rowSize = width * 4;
+            const pixelArraySize = rowSize * height;
+            const fileSize = 54 + pixelArraySize;
+            const buffer = new ArrayBuffer(fileSize);
+            const view = new DataView(buffer);
+
+            // BITMAPFILEHEADER (14 bytes)
+            view.setUint8(0, 0x42); view.setUint8(1, 0x4D); // 'BM'
+            view.setUint32(2, fileSize, true);
+            view.setUint32(10, 54, true);
+
+            // BITMAPINFOHEADER (40 bytes)
+            view.setUint32(14, 40, true);
+            view.setInt32(18, width, true);
+            view.setInt32(22, -height, true); // top-down
+            view.setUint16(26, 1, true);
+            view.setUint16(28, 32, true); // 32-bit BGRA
+            view.setUint32(30, 0, true);
+            view.setUint32(34, pixelArraySize, true);
+
+            let offset = 54;
+            for (let i = 0; i < imgData.length; i += 4) {
+                view.setUint8(offset++, imgData[i + 2]); // B
+                view.setUint8(offset++, imgData[i + 1]); // G
+                view.setUint8(offset++, imgData[i]);     // R
+                view.setUint8(offset++, imgData[i + 3]); // A
+            }
+            return new Blob([buffer], { type: 'image/bmp' });
+        }
+
+        async function encodeCanvasToIcoBlob(canvas) {
+            const pngBlob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+            const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
+            const header = new ArrayBuffer(22);
+            const view = new DataView(header);
+            view.setUint16(0, 0, true); // reserved
+            view.setUint16(2, 1, true); // ICO type
+            view.setUint16(4, 1, true); // 1 image
+            view.setUint8(6, canvas.width >= 256 ? 0 : canvas.width);
+            view.setUint8(7, canvas.height >= 256 ? 0 : canvas.height);
+            view.setUint8(8, 0);
+            view.setUint8(9, 0);
+            view.setUint16(10, 1, true);
+            view.setUint16(12, 32, true);
+            view.setUint32(14, pngBytes.length, true);
+            view.setUint32(18, 22, true);
+            return new Blob([header, pngBytes], { type: 'image/x-icon' });
+        }
+
+        function encodeCanvasToSvgBlob(canvas) {
+            const dataUrl = canvas.toDataURL('image/png');
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}" viewBox="0 0 ${canvas.width} ${canvas.height}"><image href="${dataUrl}" width="${canvas.width}" height="${canvas.height}"/></svg>`;
+            return new Blob([svg], { type: 'image/svg+xml' });
+        }
+
+        async function resizePicturePreview() {
+            if (!picState.img) {
+                alert('Please load a picture first.');
+                return;
+            }
+            const targetW = parseInt(document.getElementById('picWidth').value, 10);
+            const targetH = parseInt(document.getElementById('picHeight').value, 10);
+            if (!targetW || !targetH || targetW < 1 || targetH < 1) {
+                alert('Please enter valid width and height.');
+                return;
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+
+            const fmt = document.getElementById('picOutputFormat').value;
+            if (fmt === 'image/jpeg') {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, targetW, targetH);
+            }
+            ctx.drawImage(picState.img, 0, 0, targetW, targetH);
+
+            const quality = parseInt(document.getElementById('picQuality').value, 10) / 100;
+            const extMap = {
+                'image/png': 'png',
+                'image/jpeg': 'jpg',
+                'image/webp': 'webp',
+                'image/avif': 'avif',
+                'image/bmp': 'bmp',
+                'image/x-icon': 'ico',
+                'image/gif': 'gif',
+                'image/svg+xml': 'svg'
+            };
+
+            let blob = null;
+            let actualFmt = fmt;
+            if (fmt === 'image/bmp') {
+                blob = encodeCanvasToBmpBlob(canvas);
+            } else if (fmt === 'image/x-icon') {
+                blob = await encodeCanvasToIcoBlob(canvas);
+            } else if (fmt === 'image/svg+xml') {
+                blob = encodeCanvasToSvgBlob(canvas);
+            } else {
+                blob = await new Promise(res => canvas.toBlob(res, fmt, quality));
+                if (!blob || (blob.type && blob.type !== fmt && fmt !== 'image/jpeg')) {
+                    blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+                    actualFmt = 'image/png';
+                }
+            }
+
+            if (picState.resizedUrl) URL.revokeObjectURL(picState.resizedUrl);
+            picState.resizedBlob = blob;
+            picState.resizedUrl = URL.createObjectURL(blob);
+            picState.resizedExt = extMap[actualFmt] || 'png';
+
+            document.getElementById('picResizedBox').innerHTML = `<img src="${picState.resizedUrl}" alt="Resized">`;
+            document.getElementById('picResizedMeta').textContent = `${targetW}×${targetH}px • ${picState.resizedExt.toUpperCase()} • ${formatBytes(blob.size)}`;
+            document.getElementById('picStatus').textContent = actualFmt !== fmt
+                ? `Browser does not natively encode ${fmt}; exported as PNG instead.`
+                : `Resized to ${targetW}×${targetH}px (${picState.resizedExt.toUpperCase()}, ${formatBytes(blob.size)}).`;
+            document.getElementById('picDownloadBtn').disabled = false;
+        }
+
+        function downloadResizedPicture() {
+            if (!picState.resizedUrl) return;
+            const a = document.createElement('a');
+            a.href = picState.resizedUrl;
+            a.download = `${picState.fileName}-resized.${picState.resizedExt}`;
             a.click();
         }
     </script>
