@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Scans</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b1120;
+            --surface: #111827;
+            --surface-elevated: #1e293b;
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #10b981;
+            --grade-a: #10b981;
+            --grade-b: #84cc16;
+            --grade-c: #f59e0b;
+            --grade-d: #f97316;
+            --grade-e: #ef4444;
+            --shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 28px 18px 48px;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .delete-all-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 14px;
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            border-radius: 12px;
+            color: #fca5a5;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .delete-all-btn:hover {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: rgba(239, 68, 68, 0.55);
+        }
+
+        .exit-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 18px;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .exit-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .scans-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .scans-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .scans-empty {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            text-align: center;
+            padding: 28px 0;
+        }
+
+        .scan-swipe-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 14px;
+        }
+
+        .scan-remove-btn {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 88px;
+            background: var(--grade-e);
+            color: #fff;
+            border: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scan-item {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 14px;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            transition: transform 0.2s ease;
+            touch-action: pan-y;
+            user-select: none;
+        }
+
+        .scan-thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: rgba(255, 255, 255, 0.05);
+            flex-shrink: 0;
+        }
+
+        .scan-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .scan-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .scan-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+        }
+
+        .grade-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #0b1120;
+            flex-shrink: 0;
+        }
+
+        .grade-A {
+            background: var(--grade-a);
+        }
+
+        .grade-B {
+            background: var(--grade-b);
+        }
+
+        .grade-C {
+            background: var(--grade-c);
+        }
+
+        .grade-D {
+            background: var(--grade-d);
+        }
+
+        .grade-E {
+            background: var(--grade-e);
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1>All Scans</h1>
+            <div class="header-actions">
+                <button id="delete-all-btn" class="delete-all-btn" type="button">Delete All</button>
+                <a href="productpulse.html" class="exit-btn">Exit</a>
+            </div>
+        </header>
+
+        <section class="scans-card" aria-label="All Scans">
+            <div id="all-scans-list" class="scans-list"></div>
+        </section>
+    </div>
+
+    <script>
+        const RECENT_SCANS_KEY = '#prdctplse-recent-scans';
+        const allScansList = document.getElementById('all-scans-list');
+        const deleteAllBtn = document.getElementById('delete-all-btn');
+
+        function getAllScans() {
+            try {
+                return JSON.parse(localStorage.getItem(RECENT_SCANS_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function removeScanAt(index) {
+            const scans = getAllScans();
+            scans.splice(index, 1);
+            localStorage.setItem(RECENT_SCANS_KEY, JSON.stringify(scans));
+            renderAllScans();
+        }
+
+        deleteAllBtn.onclick = () => {
+            localStorage.removeItem(RECENT_SCANS_KEY);
+            renderAllScans();
+        };
+
+        function renderAllScans() {
+            const scans = getAllScans();
+            deleteAllBtn.style.display = scans.length ? 'inline-flex' : 'none';
+            if (!scans.length) {
+                allScansList.innerHTML = '<div class="scans-empty">No scans saved yet.</div>';
+                return;
+            }
+
+            allScansList.innerHTML = '';
+            scans.forEach((item, index) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'scan-swipe-wrapper';
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'scan-remove-btn';
+                removeBtn.textContent = 'Remove';
+                removeBtn.onclick = () => removeScanAt(index);
+
+                const row = document.createElement('div');
+                row.className = 'scan-item';
+
+                if (item.imgUrl) {
+                    const img = document.createElement('img');
+                    img.className = 'scan-thumb';
+                    img.src = item.imgUrl;
+                    img.alt = item.name || 'Product';
+                    row.appendChild(img);
+                }
+
+                const info = document.createElement('div');
+                info.className = 'scan-info';
+
+                const nameEl = document.createElement('div');
+                nameEl.className = 'scan-name';
+                nameEl.textContent = item.name || 'Unknown Product';
+
+                const metaEl = document.createElement('div');
+                metaEl.className = 'scan-meta';
+                const dateStr = item.scannedAt ? new Date(item.scannedAt).toLocaleDateString() : '';
+                metaEl.textContent = [item.brand, dateStr].filter(Boolean).join(' • ');
+
+                info.appendChild(nameEl);
+                info.appendChild(metaEl);
+
+                const grade = ['A', 'B', 'C', 'D', 'E'].includes(item.grade) ? item.grade : 'E';
+                const badge = document.createElement('div');
+                badge.className = `grade-badge grade-${grade}`;
+                badge.textContent = grade;
+
+                row.appendChild(info);
+                row.appendChild(badge);
+
+                // Swipe left to reveal Remove button, swipe right to close
+                let startX = null;
+                let currentOffset = 0;
+                let isOpen = false;
+
+                const onStart = (x) => {
+                    startX = x;
+                    row.style.transition = 'none';
+                };
+
+                const onMove = (x) => {
+                    if (startX === null) return;
+                    const dx = x - startX + (isOpen ? -88 : 0);
+                    currentOffset = Math.max(-88, Math.min(0, dx));
+                    row.style.transform = `translateX(${currentOffset}px)`;
+                };
+
+                const onEnd = () => {
+                    if (startX === null) return;
+                    startX = null;
+                    row.style.transition = 'transform 0.2s ease';
+                    isOpen = currentOffset < -40;
+                    row.style.transform = isOpen ? 'translateX(-88px)' : 'translateX(0)';
+                };
+
+                row.addEventListener('touchstart', (e) => onStart(e.touches[0].clientX), { passive: true });
+                row.addEventListener('touchmove', (e) => onMove(e.touches[0].clientX), { passive: true });
+                row.addEventListener('touchend', onEnd);
+
+                row.addEventListener('pointerdown', (e) => {
+                    if (e.pointerType === 'mouse') onStart(e.clientX);
+                });
+                row.addEventListener('pointermove', (e) => {
+                    if (e.pointerType === 'mouse') onMove(e.clientX);
+                });
+                row.addEventListener('pointerup', (e) => {
+                    if (e.pointerType === 'mouse') onEnd();
+                });
+                row.addEventListener('pointercancel', onEnd);
+
+                wrapper.appendChild(removeBtn);
+                wrapper.appendChild(row);
+                allScansList.appendChild(wrapper);
+            });
+        }
+
+        renderAllScans();
+    </script>
+</body>
+
+</html>

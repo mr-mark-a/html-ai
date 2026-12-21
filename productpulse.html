@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ProductPulse — Smart Nutrition &amp; Barcode Scanner</title>
+  <title>ProductPulse</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -379,11 +380,30 @@
       transition: all 0.25s ease;
     }
 
-    #cat-A { background: var(--grade-a); color: #052e16; }
-    #cat-B { background: var(--grade-b); color: #1a2e05; }
-    #cat-C { background: var(--grade-c); color: #451a03; }
-    #cat-D { background: var(--grade-d); color: #431407; }
-    #cat-E { background: var(--grade-e); color: #fff; }
+    #cat-A {
+      background: var(--grade-a);
+      color: #052e16;
+    }
+
+    #cat-B {
+      background: var(--grade-b);
+      color: #1a2e05;
+    }
+
+    #cat-C {
+      background: var(--grade-c);
+      color: #451a03;
+    }
+
+    #cat-D {
+      background: var(--grade-d);
+      color: #431407;
+    }
+
+    #cat-E {
+      background: var(--grade-e);
+      color: #fff;
+    }
 
     .category.active {
       opacity: 1;
@@ -394,12 +414,187 @@
     }
 
     @media (max-width: 600px) {
-      .hero { padding: 28px 18px; }
-      .controls { flex-direction: column; }
-      .btn { width: 100%; }
+      .hero {
+        padding: 28px 18px;
+      }
+
+      .controls {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+
+    .recent-scans {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .recent-scans-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .recent-scans-header h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .clear-recent-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .clear-recent-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .recent-scans-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .recent-scan-empty {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 18px 0;
+    }
+
+    .recent-scan-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+      text-align: left;
+      width: 100%;
+      color: inherit;
+      font: inherit;
+    }
+
+    .recent-scan-item:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .recent-scan-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: rgba(255, 255, 255, 0.05);
+      flex-shrink: 0;
+    }
+
+    .recent-scan-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .recent-scan-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .recent-scan-brand {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .recent-grade-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #0b1120;
+      flex-shrink: 0;
+    }
+
+    .recent-grade-A {
+      background: var(--grade-a);
+    }
+
+    .recent-grade-B {
+      background: var(--grade-b);
+    }
+
+    .recent-grade-C {
+      background: var(--grade-c);
+    }
+
+    .recent-grade-D {
+      background: var(--grade-d);
+    }
+
+    .recent-grade-E {
+      background: var(--grade-e);
+      color: #fff;
+    }
+
+    .recent-scans-footer {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .see-all-scans-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 10px 16px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .see-all-scans-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
     }
   </style>
 </head>
+
 <body>
   <div class="container">
     <header>
@@ -417,9 +612,27 @@
       <p>Scan any food or beverage barcode with your camera to inspect its Nutri-Score and health rating.</p>
       <div class="controls">
         <button id="scan-btn" class="btn btn-primary" type="button">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+            <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+            <line x1="7" y1="12" x2="17" y2="12" />
+          </svg>
           Scan Barcode
         </button>
+      </div>
+    </section>
+
+    <section class="recent-scans" aria-label="Recent Scans">
+      <div class="recent-scans-header">
+        <h3>Recent Scans</h3>
+        <button id="clear-recent-btn" class="clear-recent-btn" type="button">Clear</button>
+      </div>
+      <div id="recent-scans-list" class="recent-scans-list"></div>
+      <div class="recent-scans-footer">
+        <a href="scanlibrary.fromprdctplse.html" class="see-all-scans-btn">See All Scans</a>
       </div>
     </section>
   </div>
@@ -445,7 +658,8 @@
     <div class="manual-card">
       <h3>Enter Barcode Manually</h3>
       <p>Type in the green numbers of your products barcode that are highlited green</p>
-      <img src="images/barcode-example.jpg" alt="Example barcode showing green numbers" style="width: 100%; max-width: 260px; border-radius: 10px; margin: 0 auto 14px; display: block; background: #fff; padding: 6px;">
+      <img src="images/barcode-example.jpg" alt="Example barcode showing green numbers"
+        style="width: 100%; max-width: 260px; border-radius: 10px; margin: 0 auto 14px; display: block; background: #fff; padding: 6px;">
       <input id="code-input" type="text" placeholder="e.g. 3017620422003">
       <div class="manual-actions">
         <button id="manual-cancel-btn" class="btn btn-secondary" type="button">Cancel</button>
@@ -486,21 +700,24 @@
     const beepSound = new Audio('audio/sound effects/beep-pass.mp3');
     beepSound.preload = 'auto';
 
-    const scannerOverlay  = document.getElementById('scanner');
-    const resultOverlay   = document.getElementById('result');
-    const manualOverlay   = document.getElementById('manual-modal');
-    const scanBtn         = document.getElementById('scan-btn');
-    const switchCamBtn    = document.getElementById('switch-cam-btn');
-    const cancelScanBtn   = document.getElementById('cancel-scan');
-    const scanWarning     = document.getElementById('scan-warning');
-    const manualEntryBtn  = document.getElementById('manual-entry-btn');
+    const beepFailSound = new Audio('audio/sound effects/beep-fail.mp3');
+    beepFailSound.preload = 'auto';
+
+    const scannerOverlay = document.getElementById('scanner');
+    const resultOverlay = document.getElementById('result');
+    const manualOverlay = document.getElementById('manual-modal');
+    const scanBtn = document.getElementById('scan-btn');
+    const switchCamBtn = document.getElementById('switch-cam-btn');
+    const cancelScanBtn = document.getElementById('cancel-scan');
+    const scanWarning = document.getElementById('scan-warning');
+    const manualEntryBtn = document.getElementById('manual-entry-btn');
     const manualCancelBtn = document.getElementById('manual-cancel-btn');
-    const searchBtn       = document.getElementById('search-btn');
-    const doneBtn         = document.getElementById('done-btn');
-    const codeInput       = document.getElementById('code-input');
-    const resultImg       = document.getElementById('result-img');
-    const resultName      = document.getElementById('result-name');
-    const resultBrand     = document.getElementById('result-brand');
+    const searchBtn = document.getElementById('search-btn');
+    const doneBtn = document.getElementById('done-btn');
+    const codeInput = document.getElementById('code-input');
+    const resultImg = document.getElementById('result-img');
+    const resultName = document.getElementById('result-name');
+    const resultBrand = document.getElementById('result-brand');
 
     function clearScanTimeout() {
       if (scanTimeout) {
@@ -558,7 +775,7 @@
           cameraConfig,
           config,
           onScanSuccess,
-          () => {}
+          () => { }
         );
         scanTimeout = setTimeout(() => {
           if (isScanning) {
@@ -622,8 +839,9 @@
     };
 
     let beepAudioCtx = null;
+    let beepFailSource = null;
 
-    function playBeep() {
+    function ensureAudioCtx() {
       if (!beepAudioCtx && (window.AudioContext || window.webkitAudioContext)) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         beepAudioCtx = new AudioCtx();
@@ -634,10 +852,27 @@
         gainNode.connect(beepAudioCtx.destination);
       }
       if (beepAudioCtx && beepAudioCtx.state === 'suspended') {
-        beepAudioCtx.resume().catch(() => {});
+        beepAudioCtx.resume().catch(() => { });
       }
+    }
+
+    function playBeep() {
+      ensureAudioCtx();
       beepSound.currentTime = 0;
       beepSound.play().catch((err) => console.warn('Audio play blocked:', err));
+    }
+
+    function playFailBeep() {
+      ensureAudioCtx();
+      if (beepAudioCtx && !beepFailSource) {
+        beepFailSource = beepAudioCtx.createMediaElementSource(beepFailSound);
+        const gainNode = beepAudioCtx.createGain();
+        gainNode.gain.value = 1.5;
+        beepFailSource.connect(gainNode);
+        gainNode.connect(beepAudioCtx.destination);
+      }
+      beepFailSound.currentTime = 0;
+      beepFailSound.play().catch((err) => console.warn('Audio play blocked:', err));
     }
 
     function handleSearch() {
@@ -700,8 +935,84 @@
     }
 
     // Fetch product data from OpenFoodFacts
+    const RECENT_SCANS_KEY = '#prdctplse-recent-scans';
+    const recentScansList = document.getElementById('recent-scans-list');
+    const clearRecentBtn = document.getElementById('clear-recent-btn');
+
+    function getRecentScans() {
+      try {
+        return JSON.parse(localStorage.getItem(RECENT_SCANS_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecentScan(item) {
+      const normalizedGrade = ['A', 'B', 'C', 'D', 'E'].includes(item.grade) ? item.grade : 'E';
+      const scans = getRecentScans().filter(s => s.code !== item.code);
+      scans.unshift({ ...item, grade: normalizedGrade, scannedAt: Date.now() });
+      localStorage.setItem(RECENT_SCANS_KEY, JSON.stringify(scans));
+      renderRecentScans();
+    }
+
+    function renderRecentScans() {
+      const oneWeekMs = 7 * 24 * 60 * 60 * 1000;
+      const now = Date.now();
+      const scans = getRecentScans().filter(s => s.scannedAt && (now - s.scannedAt) <= oneWeekMs);
+      clearRecentBtn.style.display = scans.length ? 'inline-block' : 'none';
+      if (!scans.length) {
+        recentScansList.innerHTML = '<div class="recent-scan-empty">No scans from this week yet. Scan a barcode to get started.</div>';
+        return;
+      }
+      recentScansList.innerHTML = '';
+      scans.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'recent-scan-item';
+
+        if (item.imgUrl) {
+          const img = document.createElement('img');
+          img.className = 'recent-scan-thumb';
+          img.src = item.imgUrl;
+          img.alt = item.name;
+          btn.appendChild(img);
+        }
+
+        const info = document.createElement('div');
+        info.className = 'recent-scan-info';
+        const nameEl = document.createElement('div');
+        nameEl.className = 'recent-scan-name';
+        nameEl.textContent = item.name;
+        const brandEl = document.createElement('div');
+        brandEl.className = 'recent-scan-brand';
+        brandEl.textContent = item.brand;
+        info.appendChild(nameEl);
+        info.appendChild(brandEl);
+
+        const badge = document.createElement('div');
+        badge.className = `recent-grade-badge recent-grade-${item.grade}`;
+        badge.textContent = item.grade;
+
+        btn.appendChild(info);
+        btn.appendChild(badge);
+        btn.onclick = () => {
+          playBeep();
+          displayProduct(item);
+        };
+        recentScansList.appendChild(btn);
+      });
+    }
+
+    clearRecentBtn.onclick = () => {
+      localStorage.removeItem(RECENT_SCANS_KEY);
+      renderRecentScans();
+    };
+
+    renderRecentScans();
+
     function fetchProduct(code) {
       if (customProducts[code]) {
+        saveRecentScan({ code, ...customProducts[code] });
         displayProduct(customProducts[code]);
         return;
       }
@@ -716,14 +1027,18 @@
             const imgUrl = product.image_front_small_url || product.image_url || '';
             const grade = (product.nutrition_grade_fr || product.nutrition_grades || 'e').toUpperCase();
 
-            displayProduct({ name, brand, imgUrl, grade });
+            const item = { name, brand, imgUrl, grade };
+            saveRecentScan({ code, ...item });
+            displayProduct(item);
           } else {
-            alert('Product not found.');
+            playFailBeep();
+            setTimeout(() => alert('Product not found.'), 50);
           }
         })
         .catch(err => {
           console.error(err);
-          alert('Error fetching product data.');
+          playFailBeep();
+          setTimeout(() => alert('Error fetching product data.'), 50);
         });
     }
 
@@ -745,8 +1060,9 @@
             localStorage.setItem('lastMonthlyExport', String(Date.now()));
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     })();
   </script>
 </body>
+
 </html>
