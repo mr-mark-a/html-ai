@@ -621,9 +621,29 @@
       manualOverlay.style.display = 'none';
     };
 
+    let beepAudioCtx = null;
+
+    function playBeep() {
+      if (!beepAudioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        beepAudioCtx = new AudioCtx();
+        const source = beepAudioCtx.createMediaElementSource(beepSound);
+        const gainNode = beepAudioCtx.createGain();
+        gainNode.gain.value = 1.5;
+        source.connect(gainNode);
+        gainNode.connect(beepAudioCtx.destination);
+      }
+      if (beepAudioCtx && beepAudioCtx.state === 'suspended') {
+        beepAudioCtx.resume().catch(() => {});
+      }
+      beepSound.currentTime = 0;
+      beepSound.play().catch((err) => console.warn('Audio play blocked:', err));
+    }
+
     function handleSearch() {
       const code = codeInput.value.trim();
       if (code) {
+        playBeep();
         manualOverlay.style.display = 'none';
         fetchProduct(code);
       }
@@ -637,15 +657,55 @@
     cancelScanBtn.onclick = stopScanner;
 
     async function onScanSuccess(decodedText) {
-      beepSound.currentTime = 0;
-      beepSound.play().catch((err) => console.warn('Audio play blocked:', err));
+      playBeep();
       await stopScanner();
       codeInput.value = decodedText;
       fetchProduct(decodedText);
     }
 
+    const customProducts = {
+      '46007759': {
+        name: 'Тархун',
+        brand: 'Черноголовка',
+        imgUrl: 'images/46007759.jpg',
+        grade: 'E'
+      }
+    };
+
+    function displayProduct({ name, brand, imgUrl, grade }) {
+      resultName.textContent = name;
+      resultBrand.textContent = brand;
+      if (imgUrl) {
+        resultImg.src = imgUrl;
+        resultImg.style.display = 'block';
+      } else {
+        resultImg.style.display = 'none';
+      }
+
+      const normalizedGrade = ['A', 'B', 'C', 'D', 'E'].includes(grade) ? grade : 'E';
+      const scoreMap = { A: 90, B: 65, C: 40, D: 25, E: 10 };
+      const score = scoreMap[normalizedGrade];
+
+      ['A', 'B', 'C', 'D', 'E'].forEach(letter => {
+        const elem = document.getElementById('cat-' + letter);
+        elem.classList.remove('active');
+        elem.textContent = letter;
+      });
+
+      const activeElem = document.getElementById('cat-' + normalizedGrade);
+      activeElem.classList.add('active');
+      activeElem.textContent = `${normalizedGrade}: ${name} – ${score}%`;
+
+      resultOverlay.style.display = 'flex';
+    }
+
     // Fetch product data from OpenFoodFacts
     function fetchProduct(code) {
+      if (customProducts[code]) {
+        displayProduct(customProducts[code]);
+        return;
+      }
+
       fetch(`https://world.openfoodfacts.org/api/v0/product/${code}.json`)
         .then(res => res.json())
         .then(data => {
@@ -654,33 +714,9 @@
             const name = product.product_name || 'Unknown Product';
             const brand = product.brands || 'OpenFoodFacts Database';
             const imgUrl = product.image_front_small_url || product.image_url || '';
+            const grade = (product.nutrition_grade_fr || product.nutrition_grades || 'e').toUpperCase();
 
-            resultName.textContent = name;
-            resultBrand.textContent = brand;
-            if (imgUrl) {
-              resultImg.src = imgUrl;
-              resultImg.style.display = 'block';
-            } else {
-              resultImg.style.display = 'none';
-            }
-
-            let grade = (product.nutrition_grade_fr || product.nutrition_grades || 'e').toUpperCase();
-            if (!['A', 'B', 'C', 'D', 'E'].includes(grade)) grade = 'E';
-
-            const scoreMap = { A: 90, B: 65, C: 40, D: 25, E: 10 };
-            const score = scoreMap[grade];
-
-            ['A', 'B', 'C', 'D', 'E'].forEach(letter => {
-              const elem = document.getElementById('cat-' + letter);
-              elem.classList.remove('active');
-              elem.textContent = letter;
-            });
-
-            const activeElem = document.getElementById('cat-' + grade);
-            activeElem.classList.add('active');
-            activeElem.textContent = `${grade}: ${name} – ${score}%`;
-
-            resultOverlay.style.display = 'flex';
+            displayProduct({ name, brand, imgUrl, grade });
           } else {
             alert('Product not found.');
           }
