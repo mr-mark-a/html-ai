@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,7 +24,7 @@
             margin: 0 auto;
             background: white;
             border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
             overflow: hidden;
         }
 
@@ -112,33 +113,49 @@
             display: none;
         }
 
-        .editor-container, .disk-container, .zipbig-container {
+        .editor-container,
+        .disk-container,
+        .zipbig-container {
             display: none;
             padding: 30px;
         }
 
-        .editor-container.active, .disk-container.active, .zipbig-container.active, .picture-container.active {
+        .editor-container.active,
+        .disk-container.active,
+        .zipbig-container.active,
+        .picture-container.active,
+        .music-container.active,
+        .v2a-container.active {
             display: block;
         }
-        .picture-container {
+
+        .picture-container,
+        .music-container,
+        .v2a-container {
             display: none;
             padding: 30px;
         }
+
         .picture-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 20px;
             margin-top: 20px;
         }
+
         @media (max-width: 768px) {
-            .picture-grid { grid-template-columns: 1fr; }
+            .picture-grid {
+                grid-template-columns: 1fr;
+            }
         }
+
         .picture-card {
             background: #f8f9fa;
             border: 1px solid #e9ecef;
             border-radius: 12px;
             padding: 20px;
         }
+
         .picture-preview-box {
             background: #fff;
             border: 1px dashed #ced4da;
@@ -150,17 +167,20 @@
             overflow: hidden;
             padding: 10px;
         }
+
         .picture-preview-box img {
             max-width: 100%;
             max-height: 280px;
             object-fit: contain;
         }
+
         .picture-controls-row {
             display: flex;
             gap: 12px;
             flex-wrap: wrap;
             align-items: flex-end;
         }
+
         .picture-controls-row .form-group {
             flex: 1;
             min-width: 120px;
@@ -210,18 +230,47 @@
 
         .btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
 
-        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
-        .btn-secondary { background: #6c757d; color: white; }
-        .btn-success { background: #28a745; color: white; }
-        .btn-info { background: #17a2b8; color: white; }
-        .btn-warning { background: #ffc107; color: #333; }
-        .btn-danger { background: #dc3545; color: white; }
-        .btn-sm { padding: 6px 12px; font-size: 12px; }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
 
-        select, input[type="text"], input[type="number"] {
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        select,
+        input[type="text"],
+        input[type="number"] {
             padding: 8px 12px;
             border: 1px solid #ced4da;
             border-radius: 6px;
@@ -245,7 +294,10 @@
             padding: 10px 12px;
         }
 
-        .editor-area { position: relative; }
+        .editor-area {
+            position: relative;
+        }
+
         #textEditor {
             width: 100%;
             min-height: 500px;
@@ -270,7 +322,7 @@
             border: 1px solid #dee2e6;
             border-radius: 12px;
             padding: 20px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
         }
 
         .disk-header {
@@ -310,7 +362,7 @@
             overflow: hidden;
             white-space: nowrap;
             padding: 0 5px;
-            border-right: 1px solid rgba(255,255,255,0.3);
+            border-right: 1px solid rgba(255, 255, 255, 0.3);
         }
 
         .partition-block:hover {
@@ -323,7 +375,8 @@
             margin-top: 15px;
         }
 
-        .partition-table th, .partition-table td {
+        .partition-table th,
+        .partition-table td {
             padding: 12px;
             text-align: left;
             border-bottom: 1px solid #dee2e6;
@@ -342,7 +395,7 @@
             border: 1px solid #dee2e6;
             border-radius: 12px;
             padding: 30px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
             max-width: 600px;
             margin: 0 auto;
         }
@@ -358,14 +411,20 @@
         .modal {
             display: none;
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.7);
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
             z-index: 1000;
             align-items: center;
             justify-content: center;
         }
 
-        .modal.active { display: flex; }
+        .modal.active {
+            display: flex;
+        }
+
         .modal-content {
             background: white;
             padding: 30px;
@@ -375,6 +434,7 @@
             max-height: 80vh;
             overflow-y: auto;
         }
+
         .modal-header {
             font-size: 1.5em;
             margin-bottom: 20px;
@@ -383,12 +443,16 @@
             justify-content: space-between;
             align-items: center;
         }
+
         .modal-close {
             font-size: 1.2em;
             cursor: pointer;
             color: #999;
         }
-        .modal-close:hover { color: #333; }
+
+        .modal-close:hover {
+            color: #333;
+        }
 
         .form-group {
             margin-bottom: 15px;
@@ -396,6 +460,7 @@
             flex-direction: column;
             gap: 5px;
         }
+
         .form-group label {
             font-weight: 600;
             font-size: 0.9em;
@@ -403,6 +468,7 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="header">
@@ -414,14 +480,15 @@
             <button class="mode-btn active" onclick="switchMode('file')">📁 File Editor</button>
             <button class="mode-btn" onclick="switchMode('disk')">🗂️ Disk & Partition Manager</button>
             <button class="mode-btn" onclick="switchMode('zipbig')">📦 ZipBig Archive Hub</button>
-            <button class="mode-btn" onclick="switchMode('picture')">🖼️ Picture Resizer</button>
         </div>
 
         <div class="upload-section" id="uploadSection">
             <div class="upload-zone" id="uploadZone">
                 <div class="upload-icon">📁</div>
-                <div class="upload-text">Drop your file here or click to browse</div>
-                <div class="upload-subtext">Supports text files, custom 78Cat archives, and volume partitions</div>
+                <div class="upload-text">Drag and drop your file here. On mobile? Tap to browse</div>
+                <div class="upload-subtext">Drop in pictures to use resizer, music to trim it, and video to format to
+                    audio only.
+                </div>
                 <input type="file" id="fileInput" accept="*/*">
             </div>
         </div>
@@ -479,39 +546,43 @@
                 <div class="form-group">
                     <label>Browse Existing Compression:</label>
                     <div class="compression-actions">
-                        <input type="file" id="archiveBrowseInput" accept=".zip,.89cat,.cat,.7z,.rar" style="display:none">
-                        <button class="btn btn-secondary" onclick="document.getElementById('archiveBrowseInput').click()">📂 Browse Compressions</button>
+                        <input type="file" id="archiveBrowseInput" accept=".zip,.89cat,.cat,.7z,.rar"
+                            style="display:none">
+                        <button class="btn btn-secondary"
+                            onclick="document.getElementById('archiveBrowseInput').click()">📂 Browse
+                            Compressions</button>
                         <span id="archiveBrowseStatus" class="toolbar-label">No archive selected</span>
                     </div>
-                    <div class="archive-preview" id="archivePreview">Choose a file to inspect its metadata and filename.</div>
+                    <div class="archive-preview" id="archivePreview">Choose a file to inspect its metadata and filename.
+                    </div>
                 </div>
                 <div class="form-group">
                     <label>Archive Name:</label>
                     <input type="text" id="zipbigArchiveName" value="my_archive" placeholder="Enter archive filename">
                 </div>
                 <div style="margin-top: 25px; text-align: center;">
-                    <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="executeZipBig()">⚡ Compress & Download Archive</button>
+                    <button class="btn btn-primary" style="width: 100%; justify-content: center;"
+                        onclick="executeZipBig()">⚡ Compress & Download Archive</button>
                 </div>
             </div>
         </div>
         <div class="picture-container" id="pictureContainer">
             <div class="zipbig-panel" style="max-width: 960px; margin: 0 auto;">
-                <div class="zipbig-title">🖼️ Picture All-Formats Resizer</div>
-                <div class="upload-zone" id="pictureUploadZone" style="padding: 28px; margin-bottom: 20px;">
-                    <div class="upload-icon" style="font-size: 2.2em;">🖼️</div>
-                    <div class="upload-text">Drop any picture here or click to browse</div>
-                    <div class="upload-subtext">Supports PNG, JPEG, WebP, GIF, BMP, SVG, AVIF, ICO, TIFF &amp; more</div>
-                    <input type="file" id="pictureFileInput" accept="image/*,.svg,.ico,.bmp,.tiff,.tif,.avif,.heic,.heif,.webp,.gif,.png,.jpg,.jpeg" style="display:none">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <div class="zipbig-title" style="margin:0;">🖼️ Picture Resizer &amp; Reformatter</div>
+                    <button class="btn btn-danger btn-sm" onclick="resetEditor()">🔄 New File</button>
                 </div>
 
                 <div class="picture-controls-row">
                     <div class="form-group">
                         <label>Width (px):</label>
-                        <input type="number" id="picWidth" min="1" max="16384" placeholder="Width" oninput="onPictureDimensionInput('w')">
+                        <input type="number" id="picWidth" min="1" max="16384" placeholder="Width"
+                            oninput="onPictureDimensionInput('w')">
                     </div>
                     <div class="form-group">
                         <label>Height (px):</label>
-                        <input type="number" id="picHeight" min="1" max="16384" placeholder="Height" oninput="onPictureDimensionInput('h')">
+                        <input type="number" id="picHeight" min="1" max="16384" placeholder="Height"
+                            oninput="onPictureDimensionInput('h')">
                     </div>
                     <div class="form-group" style="flex: 0 0 auto; min-width: 150px;">
                         <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
@@ -533,7 +604,8 @@
                     </div>
                     <div class="form-group" id="picQualityGroup" style="display:none;">
                         <label>Quality: <span id="picQualityVal">92</span>%</label>
-                        <input type="range" id="picQuality" min="10" max="100" value="92" oninput="document.getElementById('picQualityVal').textContent=this.value">
+                        <input type="range" id="picQuality" min="10" max="100" value="92"
+                            oninput="document.getElementById('picQualityVal').textContent=this.value">
                     </div>
                 </div>
 
@@ -559,7 +631,8 @@
 
                 <div style="display:flex; gap:10px; margin-top: 15px; flex-wrap: wrap;">
                     <button class="btn btn-primary" onclick="resizePicturePreview()">📐 Resize &amp; Preview</button>
-                    <button class="btn btn-success" id="picDownloadBtn" onclick="downloadResizedPicture()" disabled>💾 Download Resized Picture</button>
+                    <button class="btn btn-success" id="picDownloadBtn" onclick="downloadResizedPicture()" disabled>💾
+                        Download Resized Picture</button>
                 </div>
 
                 <div id="picStatus" class="archive-preview" style="margin-top: 12px;">No picture loaded.</div>
@@ -578,6 +651,116 @@
                             <span style="color:#868e96;">Click "Resize &amp; Preview"</span>
                         </div>
                         <div id="picResizedMeta" class="archive-preview" style="margin-top:8px;">—</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="music-container" id="musicContainer">
+            <div class="zipbig-panel" style="max-width: 960px; margin: 0 auto;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <div class="zipbig-title" style="margin:0;">🎵 Music &amp; Audio Trimmer</div>
+                    <button class="btn btn-danger btn-sm" onclick="resetEditor()">🔄 New File</button>
+                </div>
+
+                <div class="picture-card" style="margin-bottom: 16px;">
+                    <div style="font-weight:600; margin-bottom:8px;">Waveform &amp; Trim Selection</div>
+                    <canvas id="musicWaveform" width="880" height="140"
+                        style="width:100%; height:140px; background:#fff; border:1px solid #dee2e6; border-radius:8px; display:block;"></canvas>
+                    <div id="musicStatus" class="archive-preview" style="margin-top:10px;">No audio file loaded.</div>
+                </div>
+
+                <div class="picture-controls-row">
+                    <div class="form-group">
+                        <label>Start Time (s):</label>
+                        <input type="number" id="musicStartInput" min="0" step="0.1" value="0"
+                            oninput="onMusicTimeInput()">
+                        <input type="range" id="musicStartRange" min="0" max="100" step="0.1" value="0"
+                            oninput="onMusicRangeInput('start')">
+                    </div>
+                    <div class="form-group">
+                        <label>End Time (s):</label>
+                        <input type="number" id="musicEndInput" min="0" step="0.1" value="0"
+                            oninput="onMusicTimeInput()">
+                        <input type="range" id="musicEndRange" min="0" max="100" step="0.1" value="0"
+                            oninput="onMusicRangeInput('end')">
+                    </div>
+                    <div class="form-group" style="flex: 0 0 auto; min-width: 140px;">
+                        <label>Selection Duration:</label>
+                        <div id="musicDurationLabel" class="archive-preview" style="margin:0;">0.0 s</div>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top: 15px; flex-wrap: wrap; align-items: center;">
+                    <button class="btn btn-info" id="musicPlayBtn" onclick="playMusicSelection()" disabled>▶️ Play
+                        Selection</button>
+                    <button class="btn btn-secondary" id="musicStopBtn" onclick="stopMusicSelection()" disabled>⏹️
+                        Stop</button>
+                    <button class="btn btn-primary" id="musicTrimBtn" onclick="trimAndPreviewMusic()" disabled>✂️ Trim
+                        &amp; Preview</button>
+                    <button class="btn btn-success" id="musicDownloadBtn" onclick="downloadTrimmedMusic()" disabled>💾
+                        Download Trimmed (.wav)</button>
+                </div>
+
+                <div class="picture-card" style="margin-top: 16px;">
+                    <div style="font-weight:600; margin-bottom:8px;">Trimmed Audio Preview</div>
+                    <audio id="musicPreviewAudio" controls style="width:100%;"></audio>
+                </div>
+            </div>
+        </div>
+
+        <div class="v2a-container" id="v2aContainer">
+            <div class="zipbig-panel" style="max-width: 960px; margin: 0 auto;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <div class="zipbig-title" style="margin:0;">🎬 Video &amp; Audio Converter</div>
+                    <button class="btn btn-danger btn-sm" onclick="resetEditor()">🔄 New File</button>
+                </div>
+
+                <div class="picture-controls-row" style="margin-bottom: 15px;">
+                    <div class="form-group">
+                        <label>Output Format:</label>
+                        <select id="v2aFormatSelect">
+                            <optgroup label="Video">
+                                <option value="video:mp4">MP4 (.mp4)</option>
+                                <option value="video:webm">WebM (.webm)</option>
+                                <option value="video:mov">MOV (.mov)</option>
+                                <option value="video:mkv">MKV (.mkv)</option>
+                                <option value="video:avi">AVI (.avi)</option>
+                                <option value="video:ogv">OGV (.ogv)</option>
+                            </optgroup>
+                            <optgroup label="Audio">
+                                <option value="audio:wav" selected>WAV (.wav)</option>
+                                <option value="audio:mp3">MP3 (.mp3)</option>
+                                <option value="audio:ogg">OGG (.ogg)</option>
+                                <option value="audio:aac">AAC (.aac)</option>
+                                <option value="audio:flac">FLAC (.flac)</option>
+                                <option value="audio:m4a">M4A (.m4a)</option>
+                                <option value="audio:webm">WebM Audio (.webm)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex:0 0 auto;">
+                        <button class="btn btn-primary" id="v2aExtractBtn" onclick="convertVideoMedia()" disabled>⚡
+                            Convert</button>
+                    </div>
+                    <div class="form-group" style="flex:0 0 auto;">
+                        <button class="btn btn-success" id="v2aDownloadBtn" onclick="downloadExtractedAudio()"
+                            disabled>💾 Download</button>
+                    </div>
+                </div>
+
+                <div id="v2aStatus" class="archive-preview" style="margin-bottom: 15px;">No video file loaded.</div>
+
+                <div class="picture-grid">
+                    <div class="picture-card">
+                        <div style="font-weight:600; margin-bottom:8px;">Source Video</div>
+                        <video id="v2aVideoPreview" controls
+                            style="width:100%; max-height:260px; border-radius:8px; background:#000;"></video>
+                    </div>
+                    <div class="picture-card">
+                        <div style="font-weight:600; margin-bottom:8px;">Extracted Audio</div>
+                        <audio id="v2aAudioPreview" controls style="width:100%; margin-top: 20px;"></audio>
+                        <div id="v2aAudioMeta" class="archive-preview" style="margin-top:12px;">—</div>
                     </div>
                 </div>
             </div>
@@ -680,6 +863,8 @@
             document.getElementById('diskContainer').classList.remove('active');
             document.getElementById('zipbigContainer').classList.remove('active');
             document.getElementById('pictureContainer').classList.remove('active');
+            document.getElementById('musicContainer').classList.remove('active');
+            document.getElementById('v2aContainer').classList.remove('active');
 
             if (mode === 'file') {
                 event.currentTarget.classList.add('active');
@@ -691,9 +876,6 @@
             } else if (mode === 'zipbig') {
                 event.currentTarget.classList.add('active');
                 document.getElementById('zipbigContainer').classList.add('active');
-            } else if (mode === 'picture') {
-                event.currentTarget.classList.add('active');
-                document.getElementById('pictureContainer').classList.add('active');
             }
         }
 
@@ -736,7 +918,7 @@
                 disk.partitions.forEach(p => {
                     let percent = ((p.size / totalSize) * 100).toFixed(1);
                     visualizerHTML += `<div class="partition-block" style="width: ${percent}%; background: ${p.color};" title="${p.label} (${p.fs})">${p.label} [${p.fs}]</div>`;
-                    
+
                     tableHTML += `
                         <tr>
                             <td><strong>${p.label}</strong></td>
@@ -795,7 +977,7 @@
                     if (unallocated.size === 0) {
                         disk.partitions = disk.partitions.filter(p => p.label !== 'Unallocated');
                     }
-                    
+
                     let colorMap = { 'APFS': '#007aff', '32FAT': '#17a2b8', 'exFAT': '#28a745', '78Cat': '#ff3b30' };
                     disk.partitions.push({
                         label: label,
@@ -844,7 +1026,7 @@
                 if (partIndex !== -1) {
                     const freed = disk.partitions[partIndex].size;
                     disk.partitions.splice(partIndex, 1);
-                    
+
                     let unallocated = disk.partitions.find(p => p.label === 'Unallocated');
                     if (unallocated) {
                         unallocated.size += freed;
@@ -1046,11 +1228,48 @@
         const fileInput = document.getElementById('fileInput');
         const archiveBrowseInput = document.getElementById('archiveBrowseInput');
         uploadZone.addEventListener('click', () => fileInput.click());
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                handleUnifiedFile(e.dataTransfer.files[0]);
+            }
+        });
         archiveBrowseInput.addEventListener('change', handleArchiveBrowse);
         fileInput.addEventListener('change', (e) => {
             if (e.target.files.length > 0) {
-                const file = e.target.files[0];
-                document.getElementById('uploadSection').style.display = 'none';
+                handleUnifiedFile(e.target.files[0]);
+            }
+        });
+
+        function handleUnifiedFile(file) {
+            const name = file.name.toLowerCase();
+            const type = (file.type || '').toLowerCase();
+            const isImage = type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|svg|avif|ico|tiff?|heic|heif)$/.test(name);
+            const isAudio = type.startsWith('audio/') || /\.(mp3|wav|ogg|flac|m4a|aac|wma|opus)$/.test(name);
+            const isVideo = type.startsWith('video/') || /\.(mp4|webm|mov|mkv|avi|ogv|flv|wmv)$/.test(name);
+
+            document.getElementById('uploadSection').style.display = 'none';
+            document.getElementById('editorContainer').classList.remove('active');
+            document.getElementById('pictureContainer').classList.remove('active');
+            document.getElementById('musicContainer').classList.remove('active');
+            document.getElementById('v2aContainer').classList.remove('active');
+
+            if (isImage) {
+                document.getElementById('pictureContainer').classList.add('active');
+                loadPictureFile(file);
+            } else if (isAudio) {
+                document.getElementById('musicContainer').classList.add('active');
+                loadMusicFile(file);
+            } else if (isVideo) {
+                document.getElementById('v2aContainer').classList.add('active');
+                loadV2AFile(file);
+            } else {
                 document.getElementById('editorContainer').classList.add('active');
                 const reader = new FileReader();
                 reader.onload = (event) => {
@@ -1058,7 +1277,7 @@
                 };
                 reader.readAsText(file);
             }
-        });
+        }
 
         updateCompressionPresetInfo();
 
@@ -1066,9 +1285,14 @@
         function redo() { document.execCommand('redo'); }
         function clearText() { document.getElementById('textEditor').value = ''; }
         function resetEditor() {
+            stopMusicSelection();
             document.getElementById('uploadSection').style.display = 'block';
             document.getElementById('editorContainer').classList.remove('active');
+            document.getElementById('pictureContainer').classList.remove('active');
+            document.getElementById('musicContainer').classList.remove('active');
+            document.getElementById('v2aContainer').classList.remove('active');
             document.getElementById('textEditor').value = '';
+            document.getElementById('fileInput').value = '';
         }
         function downloadFile() {
             if (!spendTokens(0.5)) {
@@ -1095,28 +1319,6 @@
             resizedUrl: null,
             resizedExt: 'png'
         };
-
-        const picUploadZone = document.getElementById('pictureUploadZone');
-        const picFileInput = document.getElementById('pictureFileInput');
-
-        picUploadZone.addEventListener('click', () => picFileInput.click());
-        picUploadZone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            picUploadZone.classList.add('dragover');
-        });
-        picUploadZone.addEventListener('dragleave', () => picUploadZone.classList.remove('dragover'));
-        picUploadZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            picUploadZone.classList.remove('dragover');
-            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-                loadPictureFile(e.dataTransfer.files[0]);
-            }
-        });
-        picFileInput.addEventListener('change', (e) => {
-            if (e.target.files && e.target.files[0]) {
-                loadPictureFile(e.target.files[0]);
-            }
-        });
 
         function formatBytes(bytes) {
             if (!bytes) return '0 B';
@@ -1317,6 +1519,284 @@
             a.download = `${picState.fileName}-resized.${picState.resizedExt}`;
             a.click();
         }
+
+        // Music & Audio Trimmer
+        let musicState = {
+            audioCtx: null,
+            buffer: null,
+            sourceNode: null,
+            fileName: 'audio',
+            duration: 0,
+            start: 0,
+            end: 0,
+            trimmedBlob: null,
+            trimmedUrl: null
+        };
+
+        async function loadMusicFile(file) {
+            stopMusicSelection();
+            document.getElementById('musicStatus').textContent = `Decoding "${file.name}"...`;
+            try {
+                if (!musicState.audioCtx) {
+                    musicState.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const arrayBuf = await file.arrayBuffer();
+                const audioBuf = await musicState.audioCtx.decodeAudioData(arrayBuf);
+                musicState.buffer = audioBuf;
+                musicState.fileName = file.name.replace(/\.[^.]+$/, '') || 'audio';
+                musicState.duration = audioBuf.duration;
+                musicState.start = 0;
+                musicState.end = audioBuf.duration;
+
+                const dur = Number(audioBuf.duration.toFixed(1));
+                document.getElementById('musicStartInput').max = dur;
+                document.getElementById('musicEndInput').max = dur;
+                document.getElementById('musicStartRange').max = dur;
+                document.getElementById('musicEndRange').max = dur;
+
+                document.getElementById('musicStartInput').value = 0;
+                document.getElementById('musicStartRange').value = 0;
+                document.getElementById('musicEndInput').value = dur;
+                document.getElementById('musicEndRange').value = dur;
+
+                document.getElementById('musicPlayBtn').disabled = false;
+                document.getElementById('musicStopBtn').disabled = false;
+                document.getElementById('musicTrimBtn').disabled = false;
+                document.getElementById('musicDownloadBtn').disabled = true;
+
+                updateMusicSelectionUI();
+                document.getElementById('musicStatus').textContent = `Loaded "${file.name}" • ${dur.toFixed(1)}s • ${audioBuf.sampleRate} Hz • ${audioBuf.numberOfChannels} ch`;
+            } catch (err) {
+                document.getElementById('musicStatus').textContent = `Could not decode "${file.name}" in this browser.`;
+            }
+        }
+
+        function onMusicRangeInput(which) {
+            if (!musicState.buffer) return;
+            let s = parseFloat(document.getElementById('musicStartRange').value) || 0;
+            let e = parseFloat(document.getElementById('musicEndRange').value) || 0;
+            if (which === 'start' && s >= e) s = Math.max(0, e - 0.1);
+            if (which === 'end' && e <= s) e = Math.min(musicState.duration, s + 0.1);
+            musicState.start = s;
+            musicState.end = e;
+            document.getElementById('musicStartInput').value = s.toFixed(1);
+            document.getElementById('musicEndInput').value = e.toFixed(1);
+            document.getElementById('musicStartRange').value = s;
+            document.getElementById('musicEndRange').value = e;
+            updateMusicSelectionUI();
+        }
+
+        function onMusicTimeInput() {
+            if (!musicState.buffer) return;
+            let s = Math.max(0, Math.min(musicState.duration, parseFloat(document.getElementById('musicStartInput').value) || 0));
+            let e = Math.max(0, Math.min(musicState.duration, parseFloat(document.getElementById('musicEndInput').value) || 0));
+            if (e <= s) e = Math.min(musicState.duration, s + 0.1);
+            musicState.start = s;
+            musicState.end = e;
+            document.getElementById('musicStartRange').value = s;
+            document.getElementById('musicEndRange').value = e;
+            updateMusicSelectionUI();
+        }
+
+        function updateMusicSelectionUI() {
+            const selDur = Math.max(0, musicState.end - musicState.start);
+            document.getElementById('musicDurationLabel').textContent = `${selDur.toFixed(1)} s`;
+            drawMusicWaveform();
+        }
+
+        function drawMusicWaveform() {
+            const canvas = document.getElementById('musicWaveform');
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            if (!musicState.buffer) return;
+            const data = musicState.buffer.getChannelData(0);
+            const step = Math.max(1, Math.floor(data.length / w));
+            const amp = h / 2;
+
+            const startX = (musicState.start / musicState.duration) * w;
+            const endX = (musicState.end / musicState.duration) * w;
+            ctx.fillStyle = 'rgba(0, 122, 255, 0.12)';
+            ctx.fillRect(startX, 0, Math.max(1, endX - startX), h);
+
+            ctx.fillStyle = '#495057';
+            for (let i = 0; i < w; i++) {
+                let min = 1.0, max = -1.0;
+                const base = i * step;
+                for (let j = 0; j < step && base + j < data.length; j++) {
+                    const v = data[base + j];
+                    if (v < min) min = v;
+                    if (v > max) max = v;
+                }
+                const barH = Math.max(1, (max - min) * amp);
+                ctx.fillRect(i, (1 + min) * amp, 1, barH);
+            }
+
+            ctx.strokeStyle = '#007aff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(startX, 0); ctx.lineTo(startX, h);
+            ctx.moveTo(endX, 0); ctx.lineTo(endX, h);
+            ctx.stroke();
+        }
+
+        function playMusicSelection() {
+            if (!musicState.buffer || !musicState.audioCtx) return;
+            stopMusicSelection();
+            if (musicState.audioCtx.state === 'suspended') {
+                musicState.audioCtx.resume();
+            }
+            const src = musicState.audioCtx.createBufferSource();
+            src.buffer = musicState.buffer;
+            src.connect(musicState.audioCtx.destination);
+            const dur = Math.max(0.05, musicState.end - musicState.start);
+            src.start(0, musicState.start, dur);
+            musicState.sourceNode = src;
+        }
+
+        function stopMusicSelection() {
+            if (musicState.sourceNode) {
+                try { musicState.sourceNode.stop(); } catch (_) { }
+                musicState.sourceNode = null;
+            }
+        }
+
+        function encodeAudioBufferToWav(audioBuffer, startSec, endSec) {
+            const sampleRate = audioBuffer.sampleRate;
+            const numChannels = audioBuffer.numberOfChannels;
+            const startSample = Math.floor(startSec * sampleRate);
+            const endSample = Math.min(audioBuffer.length, Math.floor(endSec * sampleRate));
+            const frameCount = Math.max(1, endSample - startSample);
+            const dataSize = frameCount * numChannels * 2;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+
+            const writeStr = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            };
+
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); // PCM
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * numChannels * 2, true);
+            view.setUint16(32, numChannels * 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            let offset = 44;
+            for (let i = 0; i < frameCount; i++) {
+                for (let ch = 0; ch < numChannels; ch++) {
+                    const sample = Math.max(-1, Math.min(1, audioBuffer.getChannelData(ch)[startSample + i]));
+                    view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+                    offset += 2;
+                }
+            }
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        function trimAndPreviewMusic() {
+            if (!musicState.buffer) return;
+            const blob = encodeAudioBufferToWav(musicState.buffer, musicState.start, musicState.end);
+            if (musicState.trimmedUrl) URL.revokeObjectURL(musicState.trimmedUrl);
+            musicState.trimmedBlob = blob;
+            musicState.trimmedUrl = URL.createObjectURL(blob);
+
+            const audioEl = document.getElementById('musicPreviewAudio');
+            audioEl.src = musicState.trimmedUrl;
+            document.getElementById('musicDownloadBtn').disabled = false;
+            document.getElementById('musicStatus').textContent = `Trimmed ${(musicState.end - musicState.start).toFixed(1)}s (${formatBytes(blob.size)} WAV). Ready to play or download.`;
+        }
+
+        function downloadTrimmedMusic() {
+            if (!musicState.trimmedUrl) return;
+            const a = document.createElement('a');
+            a.href = musicState.trimmedUrl;
+            a.download = `${musicState.fileName}-trimmed.wav`;
+            a.click();
+        }
+
+        // Video & Audio Converter
+        let v2aState = {
+            file: null,
+            fileName: 'media',
+            videoUrl: null,
+            audioUrl: null,
+            audioBlob: null,
+            outExt: 'wav'
+        };
+
+        function loadV2AFile(file) {
+            if (v2aState.videoUrl) URL.revokeObjectURL(v2aState.videoUrl);
+            if (v2aState.audioUrl) URL.revokeObjectURL(v2aState.audioUrl);
+
+            v2aState.file = file;
+            v2aState.fileName = file.name.replace(/\.[^.]+$/, '') || 'media';
+            v2aState.videoUrl = URL.createObjectURL(file);
+            v2aState.audioUrl = null;
+            v2aState.audioBlob = null;
+
+            document.getElementById('v2aVideoPreview').src = v2aState.videoUrl;
+            document.getElementById('v2aAudioPreview').removeAttribute('src');
+            document.getElementById('v2aAudioMeta').textContent = '—';
+            document.getElementById('v2aExtractBtn').disabled = false;
+            document.getElementById('v2aDownloadBtn').disabled = true;
+            document.getElementById('v2aStatus').textContent = `Loaded "${file.name}" (${formatBytes(file.size)}). Choose a Video or Audio format and click Convert.`;
+        }
+
+        async function convertVideoMedia() {
+            if (!v2aState.file) return;
+            const sel = document.getElementById('v2aFormatSelect').value;
+            const [kind, ext] = sel.split(':');
+            v2aState.outExt = ext;
+
+            if (kind === 'video') {
+                if (v2aState.audioUrl) URL.revokeObjectURL(v2aState.audioUrl);
+                v2aState.audioBlob = v2aState.file;
+                v2aState.audioUrl = URL.createObjectURL(v2aState.file);
+                document.getElementById('v2aAudioMeta').textContent = `Video • ${ext.toUpperCase()} • ${formatBytes(v2aState.file.size)}`;
+                document.getElementById('v2aDownloadBtn').disabled = false;
+                document.getElementById('v2aStatus').textContent = `Prepared video export as .${ext} (${formatBytes(v2aState.file.size)}).`;
+                return;
+            }
+
+            document.getElementById('v2aStatus').textContent = `Extracting audio (${ext.toUpperCase()})...`;
+            try {
+                if (!musicState.audioCtx) {
+                    musicState.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const arrayBuf = await v2aState.file.arrayBuffer();
+                const audioBuf = await musicState.audioCtx.decodeAudioData(arrayBuf);
+                const wavBlob = encodeAudioBufferToWav(audioBuf, 0, audioBuf.duration);
+
+                if (v2aState.audioUrl) URL.revokeObjectURL(v2aState.audioUrl);
+                v2aState.audioBlob = wavBlob;
+                v2aState.audioUrl = URL.createObjectURL(wavBlob);
+
+                document.getElementById('v2aAudioPreview').src = v2aState.audioUrl;
+                document.getElementById('v2aAudioMeta').textContent = `${audioBuf.duration.toFixed(1)}s • ${audioBuf.sampleRate} Hz • ${audioBuf.numberOfChannels} ch • ${formatBytes(wavBlob.size)} (${ext.toUpperCase()})`;
+                document.getElementById('v2aDownloadBtn').disabled = false;
+                document.getElementById('v2aStatus').textContent = `Extracted audio (${formatBytes(wavBlob.size)}). Ready to play or download as .${ext}.`;
+            } catch (err) {
+                document.getElementById('v2aStatus').textContent = `Could not decode audio from "${v2aState.file.name}" in this browser.`;
+            }
+        }
+
+        function downloadExtractedAudio() {
+            if (!v2aState.audioUrl) return;
+            const a = document.createElement('a');
+            a.href = v2aState.audioUrl;
+            a.download = `${v2aState.fileName}.${v2aState.outExt}`;
+            a.click();
+        }
     </script>
 </body>
+
 </html>
