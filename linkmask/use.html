@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LinkMask - View A Page</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 20px;
+            background: linear-gradient(160deg, #121526 0%, #1f1b3a 100%);
+            color: #f3f5f9;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        .page-card {
+            width: 100%;
+            max-width: 520px;
+            text-align: center;
+        }
+
+        .avatar {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            margin: 0 auto 16px;
+            background: rgba(255, 255, 255, 0.14);
+            display: grid;
+            place-items: center;
+            font-size: 2.1rem;
+            font-weight: 700;
+            overflow: hidden;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .bio {
+            font-size: 0.98rem;
+            opacity: 0.85;
+            margin-bottom: 28px;
+            line-height: 1.5;
+        }
+
+        .links {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .link-btn {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(8px);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        .link-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+
+        .empty-state {
+            background: rgba(19, 23, 36, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            padding: 28px 24px;
+            text-align: center;
+        }
+
+        .empty-state h2 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #9aa3b8;
+            font-size: 0.95rem;
+            margin-bottom: 18px;
+        }
+
+        .lookup-form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .lookup-form input {
+            flex: 1;
+            background: #0b0d14;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: #f3f5f9;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            background: linear-gradient(135deg, #6c5ce7, #5443d6);
+            color: #fff;
+        }
+
+        .footer-brand {
+            margin-top: 36px;
+            font-size: 0.85rem;
+            opacity: 0.72;
+        }
+
+        .footer-brand a {
+            color: inherit;
+            font-weight: 600;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page-card" id="app"></main>
+
+    <footer class="footer-brand">
+        Powered by <a href="index.html">LinkMask</a> &bull; <a href="create.html">Create your own</a>
+    </footer>
+
+    <script>
+        const THEMES = {
+            midnight: {
+                bg: 'linear-gradient(160deg, #121526 0%, #1f1b3a 100%)',
+                color: '#f3f5f9',
+                btnBg: 'rgba(255,255,255,0.12)',
+                btnBorder: 'rgba(255,255,255,0.18)'
+            },
+            sunset: {
+                bg: 'linear-gradient(160deg, #3a1c71 0%, #d76d77 55%, #ffaf7b 100%)',
+                color: '#ffffff',
+                btnBg: 'rgba(0,0,0,0.22)',
+                btnBorder: 'rgba(255,255,255,0.25)'
+            },
+            emerald: {
+                bg: 'linear-gradient(160deg, #09203f 0%, #164e4d 100%)',
+                color: '#ecfdf5',
+                btnBg: 'rgba(255,255,255,0.12)',
+                btnBorder: 'rgba(255,255,255,0.2)'
+            },
+            minimal: {
+                bg: '#f5f7fb',
+                color: '#111827',
+                btnBg: '#ffffff',
+                btnBorder: '#e5e7eb'
+            }
+        };
+
+        function verifyLock(item) {
+            if (item.lockType === 'pin') {
+                const entered = prompt('Enter PIN to unlock:');
+                if (entered === null) return false;
+                if (entered.trim() !== String(item.lockValue || '').trim()) {
+                    alert('Incorrect PIN.');
+                    return false;
+                }
+                return true;
+            }
+            if (item.lockType === 'passcode') {
+                const entered = prompt('Enter Passcode to unlock:');
+                if (entered === null) return false;
+                if (entered.trim() !== String(item.lockValue || '').trim()) {
+                    alert('Incorrect Passcode.');
+                    return false;
+                }
+                return true;
+            }
+            if (item.lockType === 'dob') {
+                const minAge = parseInt(item.lockValue || '18', 10);
+                const dobStr = prompt(`Enter your Date of Birth (YYYY-MM-DD) — must be ${minAge}+:`);
+                if (!dobStr) return false;
+                const dob = new Date(dobStr);
+                if (isNaN(dob.getTime())) {
+                    alert('Invalid date format. Please use YYYY-MM-DD.');
+                    return false;
+                }
+                const today = new Date();
+                let age = today.getFullYear() - dob.getFullYear();
+                const m = today.getMonth() - dob.getMonth();
+                if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+                    age--;
+                }
+                if (age < minAge) {
+                    alert(`You must be at least ${minAge} years old to open this link.`);
+                    return false;
+                }
+                return true;
+            }
+            return true;
+        }
+
+        function openLinkItem(item) {
+            const type = item.type || 'url';
+            if (type === 'phone') {
+                window.location.href = 'tel:' + (item.url || '').trim();
+            } else if (type === 'email') {
+                window.location.href = 'mailto:' + (item.url || '').trim();
+            } else if (type === 'wifi') {
+                const ssid = item.url || '';
+                const pass = item.wifiPass || '';
+                const sec = item.wifiSec || 'WPA';
+                alert(`WiFi Network: ${ssid}\nSecurity: ${sec === 'nopass' ? 'None' : sec}\nPassword: ${pass || '(none)'}`);
+            } else {
+                window.open(normalizeUrl(item.url), '_blank', 'noopener,noreferrer');
+            }
+        }
+
+        function normalizeUrl(url) {
+            const trimmed = (url || '').trim();
+            if (!trimmed) return '#';
+            if (/^https?:\/\//i.test(trimmed)) return trimmed;
+            return 'https://' + trimmed;
+        }
+
+        function renderNotFound(id) {
+            document.body.style.background = THEMES.midnight.bg;
+            document.body.style.color = THEMES.midnight.color;
+            const app = document.getElementById('app');
+            app.innerHTML = `
+        <div class="empty-state">
+          <h2>${id ? 'Page not found' : 'Open a LinkMask Page'}</h2>
+          <p>
+            ${id
+                    ? `No page was found for ID <code>#${id}</code> in this browser.`
+                    : 'Enter a LinkMask ID in the format <code>#month,day,year,hour,minute,3-digit-id</code>.'}
+          </p>
+          <form class="lookup-form" id="lookupForm">
+            <input type="text" id="lookupInput" placeholder="#12,22,2026,09,35,482" value="${id ? '#' + id : ''}" />
+            <button type="submit" class="btn">Open</button>
+          </form>
+          <a href="create.html" class="btn">Create a New Page</a>
+        </div>
+      `;
+
+            document.getElementById('lookupForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const val = document.getElementById('lookupInput').value.trim();
+                if (!val) return;
+                window.location.hash = val.startsWith('#') ? val : '#' + val;
+            });
+        }
+
+        function decodePayload(encoded) {
+            let base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+            while (base64.length % 4) base64 += '=';
+            const binary = atob(base64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            const json = new TextDecoder().decode(bytes);
+            return JSON.parse(json);
+        }
+
+        function renderPage() {
+            const rawHash = window.location.hash || '';
+            const hashBody = decodeURIComponent(rawHash.replace(/^#/, '').trim());
+
+            if (!hashBody) {
+                renderNotFound('');
+                return;
+            }
+
+            const pipeIndex = hashBody.indexOf('|');
+            const id = pipeIndex !== -1 ? hashBody.slice(0, pipeIndex) : hashBody;
+            const encodedData = pipeIndex !== -1 ? hashBody.slice(pipeIndex + 1) : '';
+
+            let data = null;
+            if (encodedData) {
+                try {
+                    data = decodePayload(encodedData);
+                } catch {
+                    data = null;
+                }
+            }
+
+            if (!data) {
+                const stored = localStorage.getItem('linkmask_page_' + id);
+                if (stored) {
+                    try {
+                        data = JSON.parse(stored);
+                    } catch {
+                        data = null;
+                    }
+                }
+            }
+
+            if (!data) {
+                renderNotFound(id);
+                return;
+            }
+
+            const theme = THEMES[data.theme] || THEMES.midnight;
+            document.body.style.background = theme.bg;
+            document.body.style.color = theme.color;
+            document.title = `${data.name || 'LinkMask'} — LinkMask`;
+
+            const app = document.getElementById('app');
+            app.innerHTML = '';
+
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+            if (data.avatarUrl) {
+                const img = document.createElement('img');
+                img.src = data.avatarUrl;
+                img.alt = data.name || 'Avatar';
+                img.onerror = () => {
+                    avatar.textContent = (data.name || 'L').charAt(0).toUpperCase();
+                };
+                avatar.appendChild(img);
+            } else {
+                avatar.textContent = (data.name || 'L').charAt(0).toUpperCase();
+            }
+
+            const h1 = document.createElement('h1');
+            h1.textContent = data.name || 'Untitled Page';
+
+            const bio = document.createElement('p');
+            bio.className = 'bio';
+            bio.textContent = data.bio || '';
+
+            const linksContainer = document.createElement('div');
+            linksContainer.className = 'links';
+
+            (data.links || []).forEach((item) => {
+                const a = document.createElement('a');
+                a.className = 'link-btn';
+                a.href = '#';
+
+                const isLocked = item.lockType && item.lockType !== 'none';
+                const lockPrefix = isLocked ? '🔒 ' : '';
+                const typeIcon = item.type === 'phone' ? '📞 ' : item.type === 'email' ? '✉️ ' : item.type === 'wifi' ? '📶 ' : '';
+                a.textContent = lockPrefix + typeIcon + (item.label || item.url);
+                a.style.background = theme.btnBg;
+                a.style.borderColor = theme.btnBorder;
+
+                a.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (isLocked && !verifyLock(item)) {
+                        return;
+                    }
+                    openLinkItem(item);
+                });
+
+                linksContainer.appendChild(a);
+            });
+
+            app.appendChild(avatar);
+            app.appendChild(h1);
+            if (data.bio) app.appendChild(bio);
+            app.appendChild(linksContainer);
+        }
+
+        window.addEventListener('hashchange', renderPage);
+        renderPage();
+    </script>
+</body>
+
+</html>

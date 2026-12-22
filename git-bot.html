@@ -7,6 +7,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- Toastr CSS -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+  <!-- jQuery (required by Toastr) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
   <!-- Toastr JS -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 
@@ -90,12 +92,12 @@
       border-left-color: #764ba2;
     }
 
-    .tool-btn.gemini-btn {
+    .tool-btn.chatgpt-btn {
       background: #eebf001a;
       border-left-color: #f59e0b;
     }
 
-    .tool-btn.gemini-btn:hover {
+    .tool-btn.chatgpt-btn:hover {
       background: #fef3c7;
       border-left-color: #d97706;
     }
@@ -250,7 +252,7 @@
         <button class="tool-btn active" onclick="selectTool('html')">📄 HTML</button>
         <button class="tool-btn" onclick="selectTool('css')">🎨 CSS</button>
         <button class="tool-btn" onclick="selectTool('javascript')">⚙️ JavaScript</button>
-        <button class="tool-btn gemini-btn" onclick="openGeminiAgent()">🤖 Gemini Agent</button>
+        <button class="tool-btn chatgpt-btn" onclick="openChatGPTAgent()">🤖 ChatGPT Agent</button>
         <button class="tool-btn" onclick="selectTool('template')">📦 Templates</button>
         <button class="tool-btn" onclick="selectTool('components')">🧩 Components</button>
         <button class="tool-btn" onclick="saveProject()">💾 Save & Share</button>
@@ -295,24 +297,48 @@
 
   </div>
 
-  <!-- Modal for Gemini Agent -->
-  <div id="geminiAgentModal" class="modal">
+  <!-- Modal for ChatGPT Agent -->
+  <div id="chatgptAgentModal" class="modal">
     <div class="modal-content">
-      <h2>🤖 Gemini AI Coding Assistant</h2>
-      <p>Describe what you want to build or generate, and Gemini will assist you:</p>
-      <input type="text" id="geminiPrompt" placeholder="e.g. Build a responsive navbar with a dark mode toggle"
-        style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; margin: 10px 0;">
-      
-      <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-        <button class="btn btn-primary" onclick="generateGeminiCode()" style="flex: 1;">✨ Generate Code</button>
+      <h2>🤖 ChatGPT AI Coding Assistant</h2>
+
+      <!-- Step 1: OpenAI Platform link -->
+      <div id="chatgptStep1">
+        <p>Go to <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">OpenAI Platform</a>, create an API key, copy it, and click next.</p>
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+          <button class="btn btn-primary" onclick="chatgptNextStep(2)" style="flex: 1;">Next ➡️</button>
+          <button class="btn btn-secondary" onclick="closeModal('chatgptAgentModal')" style="flex: 1;">Close</button>
+        </div>
       </div>
 
-      <p style="margin-top: 15px; margin-bottom: 5px; font-weight: bold; font-size: 12px; color: #555;">Generated Output:</p>
-      <textarea id="geminiOutput" placeholder="Gemini's code response will appear here..." style="height: 150px;"></textarea>
+      <!-- Step 2: Paste API Key -->
+      <div id="chatgptStep2" style="display: none;">
+        <p>Paste your OpenAI API key below and click next:</p>
+        <input type="password" id="chatgptApiKey" placeholder="sk-..."
+          style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; margin: 10px 0;">
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+          <button class="btn btn-primary" onclick="chatgptNextStep(3)" style="flex: 1;">Next ➡️</button>
+          <button class="btn btn-secondary" onclick="chatgptNextStep(1)" style="flex: 1;">⬅️ Back</button>
+        </div>
+      </div>
 
-      <div style="display: flex; gap: 10px; margin-top: 15px;">
-        <button class="btn btn-primary" onclick="applyGeminiCode()" style="flex: 1; background: #4caf50;">📥 Insert into Editor</button>
-        <button class="btn btn-secondary" onclick="closeModal('geminiAgentModal')" style="flex: 1;">Close</button>
+      <!-- Step 3: Logged-in ChatGPT Coding Assistant -->
+      <div id="chatgptStep3" style="display: none;">
+        <p>Describe what you want to build or generate, and ChatGPT will assist you:</p>
+        <input type="text" id="chatgptPrompt" placeholder="e.g. Build a responsive navbar with a dark mode toggle"
+          style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; margin: 10px 0;">
+        
+        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+          <button class="btn btn-primary" onclick="generateChatGPTCode()" style="flex: 1;">✨ Generate Code</button>
+        </div>
+
+        <p style="margin-top: 15px; margin-bottom: 5px; font-weight: bold; font-size: 12px; color: #555;">Generated Output:</p>
+        <textarea id="chatgptOutput" placeholder="ChatGPT's code response will appear here..." style="height: 150px;"></textarea>
+
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+          <button class="btn btn-primary" onclick="applyChatGPTCode()" style="flex: 1; background: #4caf50;">📥 Insert into Editor</button>
+          <button class="btn btn-secondary" onclick="closeModal('chatgptAgentModal')" style="flex: 1;">Close</button>
+        </div>
       </div>
     </div>
   </div>
@@ -334,7 +360,7 @@
         <li>📝 HTML - Write HTML structure</li>
         <li>🎨 CSS - Write stylesheets</li>
         <li>⚙️ JavaScript - Write scripts</li>
-        <li>🤖 Gemini Agent - AI Assistant for generating code</li>
+        <li>🤖 ChatGPT Agent - AI Assistant for generating code</li>
         <li>📋 Templates - Browse template examples</li>
         <li>🧩 Components - Browse reusable components</li>
         <li>💾 Save & Share - Generate shareable shortened link</li>
@@ -420,40 +446,87 @@
       };
     }
 
-    // Gemini AI Agent Functions
-    function openGeminiAgent() {
-      document.getElementById('geminiAgentModal').style.display = 'flex';
-      toastr.info('🤖 Gemini AI Coding Agent activated!');
+    // ChatGPT AI Agent Functions
+    let chatgptApiKey = '';
+
+    function showChatGPTStep(step) {
+      document.getElementById('chatgptStep1').style.display = step === 1 ? 'block' : 'none';
+      document.getElementById('chatgptStep2').style.display = step === 2 ? 'block' : 'none';
+      document.getElementById('chatgptStep3').style.display = step === 3 ? 'block' : 'none';
     }
 
-    function generateGeminiCode() {
-      const prompt = document.getElementById('geminiPrompt').value.trim();
-      const outputArea = document.getElementById('geminiOutput');
+    function openChatGPTAgent() {
+      document.getElementById('chatgptAgentModal').style.display = 'flex';
+      if (chatgptApiKey) {
+        showChatGPTStep(3);
+      } else {
+        showChatGPTStep(1);
+      }
+      toastr.info('🤖 ChatGPT AI Coding Agent activated!');
+    }
+
+    function chatgptNextStep(step) {
+      if (step === 3) {
+        const keyInput = document.getElementById('chatgptApiKey').value.trim();
+        if (!keyInput) {
+          toastr.warning('Please paste your OpenAI API key.');
+          return;
+        }
+        chatgptApiKey = keyInput;
+        toastr.success('🔑 Logged in to ChatGPT with API key!');
+      }
+      showChatGPTStep(step);
+    }
+
+    async function generateChatGPTCode() {
+      const prompt = document.getElementById('chatgptPrompt').value.trim();
+      const outputArea = document.getElementById('chatgptOutput');
 
       if (!prompt) {
-        toastr.warning('Please enter a prompt for Gemini.');
+        toastr.warning('Please enter a prompt for ChatGPT.');
         return;
       }
 
-      toastr.info('🤖 Gemini is generating code...');
+      if (!chatgptApiKey) {
+        toastr.warning('Please enter your OpenAI API key first.');
+        showChatGPTStep(2);
+        return;
+      }
+
+      toastr.info('🤖 ChatGPT is generating code...');
       outputArea.value = 'Generating...';
 
-      // Simulated Gemini Agent response logic
-      setTimeout(() => {
-        let generatedCode = `<!-- Generated by Gemini Agent for prompt: "${prompt}" -->\n`;
-        generatedCode += `<div style="font-family: Arial, sans-serif; padding: 20px; text-align: center; background: #f4f4f9; border-radius: 8px;">\n`;
-        generatedCode += `  <h2 style="color: #4a5568;">✨ AI Generated Component</h2>\n`;
-        generatedCode += `  <p style="color: #718096;">Request: ${prompt}</p>\n`;
-        generatedCode += `  <button onclick="alert('Hello from Gemini Agent!')" style="padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer;">Click Me</button>\n`;
-        generatedCode += `</div>`;
+      try {
+        const response = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${chatgptApiKey}`
+          },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            messages: [
+              { role: 'system', content: 'You are a helpful coding assistant. Return only clean HTML/CSS/JS code without markdown fences.' },
+              { role: 'user', content: prompt }
+            ]
+          })
+        });
 
-        outputArea.value = generatedCode;
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error?.message || 'Failed to generate code');
+        }
+
+        outputArea.value = data.choices[0].message.content.trim();
         toastr.success('✨ Code generated successfully!');
-      }, 1000);
+      } catch (err) {
+        outputArea.value = `Error: ${err.message}`;
+        toastr.error(`❌ ${err.message}`);
+      }
     }
 
-    function applyGeminiCode() {
-      const outputCode = document.getElementById('geminiOutput').value;
+    function applyChatGPTCode() {
+      const outputCode = document.getElementById('chatgptOutput').value;
       if (!outputCode || outputCode === 'Generating...') {
         toastr.warning('No generated code available to insert.');
         return;
@@ -461,8 +534,8 @@
 
       editor.value += (editor.value ? '\n\n' : '') + outputCode;
       updatePreview();
-      closeModal('geminiAgentModal');
-      toastr.success('📥 Gemini code added to editor!');
+      closeModal('chatgptAgentModal');
+      toastr.success('📥 ChatGPT code added to editor!');
     }
 
     // Initialize when DOM is ready
@@ -567,26 +640,144 @@
 
     function loadTemplates() {
       const templates = [
-        'Portfolio Website',
-        'Blog Template',
-        'E-commerce Store',
-        'Landing Page',
-        'Resume'
+        {
+          name: 'Portfolio Website',
+          desc: 'Clean personal portfolio with hero, projects grid, and contact section.',
+          html: `<!DOCTYPE html>\n<html>\n<head><style>body{font-family:sans-serif;margin:0;color:#222}header{background:#1e293b;color:#fff;padding:40px 20px;text-align:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;padding:24px}.card{border:1px solid #e2e8f0;border-radius:8px;padding:16px}</style></head>\n<body>\n  <header><h1>Jane Doe</h1><p>Web Developer & Designer</p></header>\n  <section class="grid">\n    <div class="card"><h3>Project One</h3><p>Responsive web app.</p></div>\n    <div class="card"><h3>Project Two</h3><p>UI/UX case study.</p></div>\n  </section>\n</body>\n</html>`
+        },
+        {
+          name: 'Blog Template',
+          desc: 'Modern article layout with header, post cards, and sidebar.',
+          html: `<!DOCTYPE html>\n<html>\n<head><style>body{font-family:Georgia,serif;max-width:760px;margin:0 auto;padding:24px;color:#333}article{border-bottom:1px solid #eee;padding-bottom:16px;margin-bottom:16px}h1{color:#111}</style></head>\n<body>\n  <h1>My Tech Blog</h1>\n  <article><h2>Getting Started with HTML</h2><p>Published today · 3 min read</p><p>Build clean, semantic web pages with ease.</p></article>\n  <article><h2>CSS Grid Tips</h2><p>Published yesterday · 5 min read</p><p>Create responsive layouts in just a few lines.</p></article>\n</body>\n</html>`
+        },
+        {
+          name: 'E-commerce Store',
+          desc: 'Product showcase grid with pricing and add-to-cart buttons.',
+          html: `<!DOCTYPE html>\n<html>\n<head><style>body{font-family:sans-serif;margin:0;padding:20px;background:#f8fafc}.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}.item{background:#fff;padding:16px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.1);text-align:center}button{background:#2563eb;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer}</style></head>\n<body>\n  <h1>Shop Featured</h1>\n  <div class="products">\n    <div class="item"><h3>Wireless Headphones</h3><p>$79.99</p><button onclick="alert('Added!')">Add to Cart</button></div>\n    <div class="item"><h3>Smart Watch</h3><p>$129.99</p><button onclick="alert('Added!')">Add to Cart</button></div>\n  </div>\n</body>\n</html>`
+        },
+        {
+          name: 'Landing Page',
+          desc: 'High-converting hero banner with call-to-action and features.',
+          html: `<!DOCTYPE html>\n<html>\n<head><style>body{font-family:sans-serif;margin:0;text-align:center}.hero{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:60px 20px}.btn{display:inline-block;margin-top:16px;padding:12px 24px;background:#fff;color:#764ba2;border-radius:6px;text-decoration:none;font-weight:bold}</style></head>\n<body>\n  <section class="hero"><h1>Launch Faster</h1><p>Everything you need to ship your next big idea.</p><a href="#" class="btn">Get Started</a></section>\n</body>\n</html>`
+        },
+        {
+          name: 'Resume',
+          desc: 'Structured resume/CV with experience, skills, and education.',
+          html: `<!DOCTYPE html>\n<html>\n<head><style>body{font-family:sans-serif;max-width:700px;margin:24px auto;padding:0 16px;color:#222}h1{margin-bottom:4px}h2{border-bottom:2px solid #667eea;padding-bottom:4px;color:#667eea}</style></head>\n<body>\n  <h1>Alex Morgan</h1><p>alex@example.com · San Francisco, CA</p>\n  <h2>Experience</h2><p><strong>Frontend Engineer</strong> — Acme Corp (2023–Present)</p>\n  <h2>Skills</h2><p>HTML, CSS, JavaScript, React</p>\n</body>\n</html>`
+        }
       ];
-      let msg = 'Available templates: ' + templates.join(', ');
-      toastr.info(msg);
+
+      window._forgeTemplates = templates;
+
+      const cardsHtml = templates.map((t, i) => `
+        <div style="border:1px solid #e2e8f0;border-radius:8px;padding:16px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.06);display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <h3 style="margin:0 0 6px;color:#1e293b;font-size:16px;">${t.name}</h3>
+            <p style="margin:0 0 12px;color:#64748b;font-size:13px;line-height:1.4;">${t.desc}</p>
+          </div>
+          <button onclick="parent.useTemplate(${i})" style="padding:8px 12px;background:#667eea;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;">Use Template</button>
+        </div>
+      `).join('');
+
+      const previewDoc = previewFrame.contentDocument || previewFrame.contentWindow.document;
+      previewDoc.open();
+      previewDoc.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <style>
+            body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; background: #f1f5f9; }
+            h2 { margin: 0 0 16px; color: #1e293b; font-size: 18px; }
+            .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+          </style>
+        </head>
+        <body>
+          <h2>📦 All Templates</h2>
+          <div class="grid">${cardsHtml}</div>
+        </body>
+        </html>
+      `);
+      previewDoc.close();
+      toastr.info('📦 Showing all templates in Live Preview');
+    }
+
+    function useTemplate(index) {
+      const t = window._forgeTemplates && window._forgeTemplates[index];
+      if (!t) return;
+      editor.value = t.html;
+      updatePreview();
+      toastr.success(`Loaded "${t.name}" into editor!`);
     }
 
     function loadComponents() {
       const components = [
-        'Header/Footer',
-        'Card Component',
-        'Modal Dialog',
-        'Dropdown Menu',
-        'Image Gallery'
+        {
+          name: 'Header/Footer',
+          desc: 'Responsive navigation header and clean footer bar.',
+          html: `<header style="background:#1e293b;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;">\n  <strong>Brand</strong>\n  <nav><a href="#" style="color:#fff;margin-right:12px;text-decoration:none;">Home</a><a href="#" style="color:#fff;text-decoration:none;">Contact</a></nav>\n</header>\n<footer style="background:#f1f5f9;color:#475569;text-align:center;padding:14px;margin-top:24px;">© 2026 Brand. All rights reserved.</footer>`
+        },
+        {
+          name: 'Card Component',
+          desc: 'Styled content card with title, description, and action button.',
+          html: `<div style="max-width:300px;border:1px solid #e2e8f0;border-radius:10px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,0.06);font-family:sans-serif;">\n  <h3 style="margin:0 0 8px;">Card Title</h3>\n  <p style="margin:0 0 14px;color:#64748b;font-size:14px;">A clean, reusable card component for your layout.</p>\n  <button style="padding:8px 14px;background:#667eea;color:#fff;border:none;border-radius:6px;cursor:pointer;">Learn More</button>\n</div>`
+        },
+        {
+          name: 'Modal Dialog',
+          desc: 'Centered overlay dialog box with close action.',
+          html: `<div id="demoModal" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;font-family:sans-serif;">\n  <div style="background:#fff;padding:24px;border-radius:10px;max-width:360px;width:90%;box-shadow:0 10px 25px rgba(0,0,0,0.2);">\n    <h3 style="margin:0 0 8px;">Modal Title</h3>\n    <p style="margin:0 0 16px;color:#475569;">This is a modal dialog component.</p>\n    <button onclick="document.getElementById('demoModal').style.display='none'" style="padding:8px 14px;background:#ef4444;color:#fff;border:none;border-radius:6px;cursor:pointer;">Close</button>\n  </div>\n</div>`
+        },
+        {
+          name: 'Dropdown Menu',
+          desc: 'Interactive select/dropdown menu with styled options.',
+          html: `<div style="font-family:sans-serif;">\n  <label for="menuSelect" style="display:block;margin-bottom:6px;font-weight:600;">Choose an option:</label>\n  <select id="menuSelect" style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;">\n    <option>Option 1</option>\n    <option>Option 2</option>\n    <option>Option 3</option>\n  </select>\n</div>`
+        },
+        {
+          name: 'Image Gallery',
+          desc: 'Responsive 3-column photo grid.',
+          html: `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;padding:10px;">\n  <div style="background:#cbd5e1;height:110px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:sans-serif;color:#334155;">Image 1</div>\n  <div style="background:#cbd5e1;height:110px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:sans-serif;color:#334155;">Image 2</div>\n  <div style="background:#cbd5e1;height:110px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:sans-serif;color:#334155;">Image 3</div>\n</div>`
+        }
       ];
-      let msg = 'Available components: ' + components.join(', ');
-      toastr.info(msg);
+
+      window._forgeComponents = components;
+
+      const cardsHtml = components.map((c, i) => `
+        <div style="border:1px solid #e2e8f0;border-radius:8px;padding:16px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.06);display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <h3 style="margin:0 0 6px;color:#1e293b;font-size:16px;">${c.name}</h3>
+            <p style="margin:0 0 12px;color:#64748b;font-size:13px;line-height:1.4;">${c.desc}</p>
+          </div>
+          <button onclick="parent.useComponent(${i})" style="padding:8px 12px;background:#667eea;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;">Use Component</button>
+        </div>
+      `).join('');
+
+      const previewDoc = previewFrame.contentDocument || previewFrame.contentWindow.document;
+      previewDoc.open();
+      previewDoc.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <style>
+            body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; background: #f1f5f9; }
+            h2 { margin: 0 0 16px; color: #1e293b; font-size: 18px; }
+            .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+          </style>
+        </head>
+        <body>
+          <h2>🧩 All Components</h2>
+          <div class="grid">${cardsHtml}</div>
+        </body>
+        </html>
+      `);
+      previewDoc.close();
+      toastr.info('🧩 Showing all components in Live Preview');
+    }
+
+    function useComponent(index) {
+      const c = window._forgeComponents && window._forgeComponents[index];
+      if (!c) return;
+      editor.value += (editor.value ? '\n\n' : '') + c.html;
+      updatePreview();
+      toastr.success(`Added "${c.name}" to editor!`);
     }
 
     function downloadCode() {

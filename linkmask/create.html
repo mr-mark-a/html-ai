@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LinkMask - Create a Page</title>
+    <style>
+        :root {
+            --bg: #0b0d14;
+            --surface: #131724;
+            --surface-2: #1b2133;
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #f3f5f9;
+            --muted: #9aa3b8;
+            --accent: #6c5ce7;
+            --accent-2: #00cec9;
+            --danger: #ff6b6b;
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 24px 48px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 28px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .logo-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            display: grid;
+            place-items: center;
+            font-size: 0.9rem;
+            color: #fff;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: filter 0.15s ease, background 0.15s ease;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border-color: var(--border);
+            color: var(--text);
+        }
+
+        .btn-ghost:hover {
+            background: var(--surface);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #5443d6);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn-danger {
+            background: rgba(255, 107, 107, 0.12);
+            color: var(--danger);
+            border-color: rgba(255, 107, 107, 0.25);
+            padding: 8px 12px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+        }
+
+        .panel h2 {
+            font-size: 1.25rem;
+            margin-bottom: 18px;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .field input,
+        .field textarea,
+        .field select {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .field input:focus,
+        .field textarea:focus,
+        .field select:focus {
+            border-color: var(--accent);
+        }
+
+        .links-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 22px 0 12px;
+        }
+
+        .links-header h3 {
+            font-size: 1rem;
+        }
+
+        .link-item {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .link-row {
+            display: grid;
+            grid-template-columns: 110px 1fr 1.2fr auto;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .link-extra-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 8px;
+            align-items: center;
+        }
+
+        .link-item input,
+        .link-item select {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            color: var(--text);
+            font-size: 0.88rem;
+            outline: none;
+            width: 100%;
+        }
+
+        .link-item input:focus,
+        .link-item select:focus {
+            border-color: var(--accent);
+        }
+
+        .tinyurl-btn {
+            margin-top: 10px;
+            display: inline-block;
+            font-size: 0.86rem;
+            color: var(--accent-2);
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .publish-bar {
+            margin-top: 22px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 12px;
+            background: rgba(0, 206, 201, 0.08);
+            border: 1px solid rgba(0, 206, 201, 0.25);
+            display: none;
+        }
+
+        .result-box.visible {
+            display: block;
+        }
+
+        .result-url {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.88rem;
+            word-break: break-all;
+            background: var(--bg);
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin: 10px 0;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Live Preview */
+        .preview-wrap {
+            position: sticky;
+            top: 24px;
+        }
+
+        .phone-frame {
+            border-radius: 28px;
+            border: 6px solid #22283a;
+            padding: 28px 20px;
+            min-height: 520px;
+            text-align: center;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        .preview-avatar {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            margin: 0 auto 14px;
+            object-fit: cover;
+            background: rgba(255, 255, 255, 0.14);
+            display: grid;
+            place-items: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            overflow: hidden;
+        }
+
+        .preview-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .preview-bio {
+            font-size: 0.9rem;
+            opacity: 0.82;
+            margin-bottom: 22px;
+        }
+
+        .preview-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .preview-link-btn {
+            display: block;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(6px);
+        }
+
+        @media (max-width: 860px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .link-item {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="logo">
+                <span class="logo-badge">LM</span>
+                <span>LinkMask</span>
+            </a>
+            <a href="index.html" class="btn btn-ghost">Back to Home</a>
+        </header>
+
+        <div class="layout">
+            <div class="panel">
+                <h2>Build Your LinkMask Page</h2>
+
+                <div class="field">
+                    <label for="displayName">Display Name</label>
+                    <input type="text" id="displayName" placeholder="e.g. Alex Rivera" />
+                </div>
+
+                <div class="field">
+                    <label for="bio">Bio</label>
+                    <textarea id="bio" rows="2" placeholder="Designer, builder &amp; creator"></textarea>
+                </div>
+
+                <div class="field">
+                    <label for="avatarUrl">Avatar Image URL (optional)</label>
+                    <input type="url" id="avatarUrl" placeholder="https://example.com/avatar.png" />
+                </div>
+
+                <div class="field">
+                    <label for="theme">Theme</label>
+                    <select id="theme">
+                        <option value="midnight">Midnight</option>
+                        <option value="sunset">Sunset</option>
+                        <option value="emerald">Emerald</option>
+                        <option value="minimal">Minimal Light</option>
+                    </select>
+                </div>
+
+                <div class="links-header">
+                    <h3>Your Links</h3>
+                    <button type="button" class="btn btn-ghost" id="addLinkBtn">+ Add Link</button>
+                </div>
+
+                <div id="linksList"></div>
+
+                <div class="publish-bar">
+                    <button type="button" class="btn btn-primary" id="publishBtn">Create &amp; Publish Page</button>
+                </div>
+
+                <div class="result-box" id="resultBox">
+                    <strong>Your LinkMask page is ready!</strong>
+                    <div class="result-url" id="resultUrl"></div>
+                    <div class="result-actions">
+                        <button type="button" class="btn btn-ghost" id="copyBtn">Copy Link</button>
+                        <a href="#" class="btn btn-primary" id="openPageBtn">Open Page</a>
+                    </div>
+                    <button type="button" class="tinyurl-btn" id="tinyurlBtn">Too Long Url? Copy and shorten using
+                        Tinyurl</button>
+                </div>
+            </div>
+
+            <div class="preview-wrap">
+                <div class="phone-frame" id="phonePreview">
+                    <div class="preview-avatar" id="previewAvatar">Y</div>
+                    <div class="preview-name" id="previewName">Your Name</div>
+                    <div class="preview-bio" id="previewBio"></div>
+                    <div class="preview-links" id="previewLinks"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const THEMES = {
+            midnight: {
+                bg: 'linear-gradient(160deg, #121526 0%, #1f1b3a 100%)',
+                color: '#f3f5f9',
+                btnBg: 'rgba(255,255,255,0.12)',
+                btnBorder: 'rgba(255,255,255,0.18)'
+            },
+            sunset: {
+                bg: 'linear-gradient(160deg, #3a1c71 0%, #d76d77 55%, #ffaf7b 100%)',
+                color: '#ffffff',
+                btnBg: 'rgba(0,0,0,0.22)',
+                btnBorder: 'rgba(255,255,255,0.25)'
+            },
+            emerald: {
+                bg: 'linear-gradient(160deg, #09203f 0%, #164e4d 100%)',
+                color: '#ecfdf5',
+                btnBg: 'rgba(255,255,255,0.12)',
+                btnBorder: 'rgba(255,255,255,0.2)'
+            },
+            minimal: {
+                bg: '#f5f7fb',
+                color: '#111827',
+                btnBg: '#ffffff',
+                btnBorder: '#e5e7eb'
+            }
+        };
+
+        let links = [];
+
+        const linksListEl = document.getElementById('linksList');
+        const displayNameEl = document.getElementById('displayName');
+        const bioEl = document.getElementById('bio');
+        const avatarUrlEl = document.getElementById('avatarUrl');
+        const themeEl = document.getElementById('theme');
+
+        function renderLinksEditor() {
+            linksListEl.innerHTML = '';
+            links.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'link-item';
+
+                const topRow = document.createElement('div');
+                topRow.className = 'link-row';
+
+                const typeSelect = document.createElement('select');
+                [
+                    { v: 'url', t: 'URL' },
+                    { v: 'phone', t: 'Phone' },
+                    { v: 'email', t: 'Email' },
+                    { v: 'wifi', t: 'WiFi' }
+                ].forEach((opt) => {
+                    const o = document.createElement('option');
+                    o.value = opt.v;
+                    o.textContent = opt.t;
+                    if (item.type === opt.v) o.selected = true;
+                    typeSelect.appendChild(o);
+                });
+                typeSelect.addEventListener('change', (e) => {
+                    links[index].type = e.target.value;
+                    renderLinksEditor();
+                    renderPreview();
+                });
+
+                const labelInput = document.createElement('input');
+                labelInput.type = 'text';
+                labelInput.placeholder = item.type === 'wifi' ? 'WiFi Button Label' : 'Link title';
+                labelInput.value = item.label || '';
+                labelInput.addEventListener('input', (e) => {
+                    links[index].label = e.target.value;
+                    renderPreview();
+                });
+
+                const valueInput = document.createElement('input');
+                if (item.type === 'phone') {
+                    valueInput.type = 'tel';
+                    valueInput.placeholder = '+1 555 123 4567';
+                } else if (item.type === 'email') {
+                    valueInput.type = 'email';
+                    valueInput.placeholder = 'name@example.com';
+                } else if (item.type === 'wifi') {
+                    valueInput.type = 'text';
+                    valueInput.placeholder = 'WiFi Network Name (SSID)';
+                } else {
+                    valueInput.type = 'url';
+                    valueInput.placeholder = 'https://...';
+                }
+                valueInput.value = item.url || '';
+                valueInput.addEventListener('input', (e) => {
+                    links[index].url = e.target.value;
+                    renderPreview();
+                });
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'btn btn-danger';
+                removeBtn.textContent = 'Remove';
+                removeBtn.addEventListener('click', () => {
+                    links.splice(index, 1);
+                    renderLinksEditor();
+                    renderPreview();
+                });
+
+                topRow.appendChild(typeSelect);
+                topRow.appendChild(labelInput);
+                topRow.appendChild(valueInput);
+                topRow.appendChild(removeBtn);
+                card.appendChild(topRow);
+
+                const extraRow = document.createElement('div');
+                extraRow.className = 'link-extra-row';
+
+                if (item.type === 'wifi') {
+                    const wifiPass = document.createElement('input');
+                    wifiPass.type = 'text';
+                    wifiPass.placeholder = 'WiFi Password (optional)';
+                    wifiPass.value = item.wifiPass || '';
+                    wifiPass.addEventListener('input', (e) => {
+                        links[index].wifiPass = e.target.value;
+                    });
+
+                    const wifiSec = document.createElement('select');
+                    ['WPA', 'WEP', 'nopass'].forEach((sec) => {
+                        const o = document.createElement('option');
+                        o.value = sec;
+                        o.textContent = sec === 'nopass' ? 'No Password' : sec + '/WPA2';
+                        if ((item.wifiSec || 'WPA') === sec) o.selected = true;
+                        wifiSec.appendChild(o);
+                    });
+                    wifiSec.addEventListener('change', (e) => {
+                        links[index].wifiSec = e.target.value;
+                    });
+
+                    extraRow.appendChild(wifiPass);
+                    extraRow.appendChild(wifiSec);
+                }
+
+                const lockSelect = document.createElement('select');
+                [
+                    { v: 'none', t: 'No Lock' },
+                    { v: 'pin', t: 'Lock: PIN' },
+                    { v: 'passcode', t: 'Lock: Passcode' },
+                    { v: 'dob', t: 'Lock: Date of Birth' }
+                ].forEach((opt) => {
+                    const o = document.createElement('option');
+                    o.value = opt.v;
+                    o.textContent = opt.t;
+                    if ((item.lockType || 'none') === opt.v) o.selected = true;
+                    lockSelect.appendChild(o);
+                });
+                lockSelect.addEventListener('change', (e) => {
+                    links[index].lockType = e.target.value;
+                    links[index].lockValue = e.target.value === 'dob' ? '18' : '';
+                    renderLinksEditor();
+                    renderPreview();
+                });
+                extraRow.appendChild(lockSelect);
+
+                if (item.lockType === 'pin') {
+                    const pinInput = document.createElement('input');
+                    pinInput.type = 'text';
+                    pinInput.inputMode = 'numeric';
+                    pinInput.placeholder = 'Enter PIN (e.g. 1234)';
+                    pinInput.value = item.lockValue || '';
+                    pinInput.addEventListener('input', (e) => {
+                        links[index].lockValue = e.target.value;
+                    });
+                    extraRow.appendChild(pinInput);
+                } else if (item.lockType === 'passcode') {
+                    const passInput = document.createElement('input');
+                    passInput.type = 'text';
+                    passInput.placeholder = 'Enter Passcode';
+                    passInput.value = item.lockValue || '';
+                    passInput.addEventListener('input', (e) => {
+                        links[index].lockValue = e.target.value;
+                    });
+                    extraRow.appendChild(passInput);
+                } else if (item.lockType === 'dob') {
+                    const ageSelect = document.createElement('select');
+                    for (let age = 8; age <= 50; age++) {
+                        const o = document.createElement('option');
+                        o.value = String(age);
+                        o.textContent = `Must be ${age}+ years old`;
+                        if (String(item.lockValue || '18') === String(age)) o.selected = true;
+                        ageSelect.appendChild(o);
+                    }
+                    ageSelect.addEventListener('change', (e) => {
+                        links[index].lockValue = e.target.value;
+                    });
+                    extraRow.appendChild(ageSelect);
+                }
+
+                card.appendChild(extraRow);
+                linksListEl.appendChild(card);
+            });
+        }
+
+        function renderPreview() {
+            const name = displayNameEl.value.trim() || 'Your Name';
+            const bio = bioEl.value.trim();
+            const avatarUrl = avatarUrlEl.value.trim();
+            const theme = THEMES[themeEl.value] || THEMES.midnight;
+
+            const phone = document.getElementById('phonePreview');
+            phone.style.background = theme.bg;
+            phone.style.color = theme.color;
+
+            const avatarEl = document.getElementById('previewAvatar');
+            if (avatarUrl) {
+                avatarEl.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = avatarUrl;
+                img.alt = name;
+                img.onerror = () => {
+                    avatarEl.textContent = name.charAt(0).toUpperCase();
+                };
+                avatarEl.appendChild(img);
+            } else {
+                avatarEl.textContent = name.charAt(0).toUpperCase();
+            }
+
+            document.getElementById('previewName').textContent = name;
+            document.getElementById('previewBio').textContent = bio;
+
+            const previewLinksEl = document.getElementById('previewLinks');
+            previewLinksEl.innerHTML = '';
+            links.forEach((item) => {
+                if (!item.label.trim() && !item.url.trim()) return;
+                const btn = document.createElement('div');
+                btn.className = 'preview-link-btn';
+                const lockPrefix = item.lockType && item.lockType !== 'none' ? '🔒 ' : '';
+                const typeIcon = item.type === 'phone' ? '📞 ' : item.type === 'email' ? '✉️ ' : item.type === 'wifi' ? '📶 ' : '';
+                btn.textContent = lockPrefix + typeIcon + (item.label.trim() || item.url.trim());
+                btn.style.background = theme.btnBg;
+                btn.style.borderColor = theme.btnBorder;
+                previewLinksEl.appendChild(btn);
+            });
+        }
+
+        function pad2(n) {
+            return String(n).padStart(2, '0');
+        }
+
+        function generatePageId() {
+            const now = new Date();
+            const month = pad2(now.getMonth() + 1);
+            const day = pad2(now.getDate());
+            const year = now.getFullYear();
+            const hour = pad2(now.getHours());
+            const minute = pad2(now.getMinutes());
+            const threeDigit = String(Math.floor(Math.random() * 1000)).padStart(3, '0');
+            return `${month},${day},${year},${hour},${minute},${threeDigit}`;
+        }
+
+        document.getElementById('addLinkBtn').addEventListener('click', () => {
+            links.push({ type: 'url', label: '', url: '', lockType: 'none', lockValue: '' });
+            renderLinksEditor();
+            renderPreview();
+        });
+
+        [displayNameEl, bioEl, avatarUrlEl, themeEl].forEach((el) => {
+            el.addEventListener('input', renderPreview);
+            el.addEventListener('change', renderPreview);
+        });
+
+        function encodePayload(obj) {
+            const json = JSON.stringify(obj);
+            const bytes = new TextEncoder().encode(json);
+            let binary = '';
+            bytes.forEach((b) => {
+                binary += String.fromCharCode(b);
+            });
+            return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        document.getElementById('publishBtn').addEventListener('click', () => {
+            const id = generatePageId();
+            const payload = {
+                id,
+                name: displayNameEl.value.trim() || 'Untitled Page',
+                bio: bioEl.value.trim(),
+                avatarUrl: avatarUrlEl.value.trim(),
+                theme: themeEl.value,
+                links: links.filter((l) => l.label.trim() || l.url.trim())
+            };
+
+            localStorage.setItem('linkmask_page_' + id, JSON.stringify(payload));
+
+            const encoded = encodePayload(payload);
+            const targetHref = `use.html#${id}|${encoded}`;
+            const fullUrl = window.location.protocol === 'file:'
+                ? `https://mr-mark-a.github.io/html-ai/linkmask/${targetHref}`
+                : new URL(targetHref, window.location.href).href;
+
+            document.getElementById('resultUrl').textContent = fullUrl;
+            document.getElementById('openPageBtn').href = targetHref;
+            document.getElementById('resultBox').classList.add('visible');
+        });
+
+        document.getElementById('copyBtn').addEventListener('click', async () => {
+            const text = document.getElementById('resultUrl').textContent;
+            if (!text) return;
+            try {
+                await navigator.clipboard.writeText(text);
+                const btn = document.getElementById('copyBtn');
+                btn.textContent = 'Copied!';
+                setTimeout(() => {
+                    btn.textContent = 'Copy Link';
+                }, 1500);
+            } catch {
+                // Fallback ignored if clipboard permission is unavailable
+            }
+        });
+
+        document.getElementById('tinyurlBtn').addEventListener('click', async () => {
+            const text = document.getElementById('resultUrl').textContent;
+            if (text) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                } catch {
+                    // Fallback ignored if clipboard permission is unavailable
+                }
+            }
+            window.open('https://tinyurl.com', '_blank', 'noopener,noreferrer');
+        });
+
+        renderLinksEditor();
+        renderPreview();
+    </script>
+</body>
+
+</html>
