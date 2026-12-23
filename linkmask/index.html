@@ -268,10 +268,50 @@
                 flex-direction: column;
             }
         }
+        /* ── Made with bar ── */
+        .made-with-bar {
+            width: 100%;
+            padding: 18px 24px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .made-with-text {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text);
+        }
+
+        .made-with-images {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .made-with-images img {
+            height: 72px;
+            width: auto;
+            object-fit: contain;
+        }
+
     </style>
 </head>
 
 <body>
+    <div class="made-with-bar">
+        <span class="made-with-text">Made with</span>
+        <div class="made-with-images">
+            <img src="../images on webpage/kiroicon.png" alt="Kiro" />
+            <img src="../images on webpage/antigravityicon.JPG" alt="Antigravity" />
+            <img src="../images on webpage/vscicon.JPG" alt="VSCode" />
+        </div>
+    </div>
+
     <div class="container">
         <header>
             <a href="index.html" class="logo">
