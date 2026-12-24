@@ -3335,5 +3335,7 @@ window.externalPetData.push(
     { name: 'Ziggyton', types: ["CAT","DOG","RABBIT"], theme: 'Royalty' },
     { name: 'Ziggyu', types: ["CAT"], theme: 'Space' },
     { name: 'Ziggywind', types: ["RABBIT"], theme: 'Animals' },
-    { name: 'Ziggyzilla', types: ["DOG"], theme: 'Animals' }
+    { name: 'Ziggyzilla', types: ["DOG"], theme: 'Animals' },
+    { name: 'Button', types: ["CAT"], theme: 'Cute' },
+    { name: 'Cheetah', types: ["CAT"], theme: 'Animals' }
 );

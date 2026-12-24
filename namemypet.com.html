@@ -1,435 +1,609 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NameMyPet - Find the Perfect Name for Your Best Friend</title>
-    <meta name="description"
-        content="Discover the perfect name for your cat, dog, or rabbit using our smart filters and beautiful UI.">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <title>NameMyPet — Find the Perfect Name</title>
+    <meta name="description" content="Discover the perfect name for your cat, dog, or rabbit using smart filters.">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #0f172a;
-            --surface-color: #1e293b;
-            --primary-color: #8b5cf6;
-            --primary-hover: #7c3aed;
-            --accent-color: #ec4899;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --border-color: rgba(255, 255, 255, 0.1);
+            --bg:        #0d1117;
+            --surface:   #161b27;
+            --surface2:  #1e2535;
+            --border:    rgba(255,255,255,0.08);
+            --purple:    #8b5cf6;
+            --purple2:   #6d28d9;
+            --pink:      #ec4899;
+            --pink2:     #be185d;
+            --teal:      #2dd4bf;
+            --text:      #f1f5f9;
+            --muted:     #8892a4;
+            --radius:    18px;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Outfit', sans-serif;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            background-color: var(--bg-color);
-            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
             min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            background-image: radial-gradient(circle at top right, rgba(139, 92, 246, 0.15), transparent 40%),
-                radial-gradient(circle at bottom left, rgba(236, 72, 153, 0.15), transparent 40%);
+            background-image:
+                radial-gradient(ellipse at 10% 0%, rgba(139,92,246,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 100%, rgba(236,72,153,0.10) 0%, transparent 50%);
             background-attachment: fixed;
-            padding: 2rem;
         }
 
-        header {
+        /* ── Hero ── */
+        .hero {
             text-align: center;
-            margin-bottom: 3rem;
-            animation: fadeInDown 0.8s ease-out;
+            padding: 56px 24px 40px;
         }
 
-        h1 {
-            font-size: 3.5rem;
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(139,92,246,0.12);
+            border: 1px solid rgba(139,92,246,0.25);
+            color: #c4b5fd;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.4rem, 6vw, 4rem);
             font-weight: 800;
-            background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #fff 20%, var(--purple) 55%, var(--pink) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 0.5rem;
+            background-clip: text;
+            margin-bottom: 14px;
         }
 
-        header p {
-            color: var(--text-secondary);
-            font-size: 1.2rem;
+        .hero p {
+            color: var(--muted);
+            font-size: 1.1rem;
             font-weight: 300;
+            max-width: 460px;
+            margin: 0 auto;
         }
 
-        .container {
-            width: 100%;
-            max-width: 900px;
-            background: rgba(30, 41, 59, 0.6);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--border-color);
+        /* ── Main card ── */
+        .main-card {
+            max-width: 920px;
+            margin: 0 auto 60px;
+            padding: 0 20px;
+        }
+
+        .panel {
+            background: rgba(22,27,39,0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
             border-radius: 24px;
-            padding: 2.5rem;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            animation: fadeIn 1s ease-out;
+            padding: 32px;
+            box-shadow: 0 32px 64px rgba(0,0,0,0.5);
         }
 
-        /* Type Selector */
+        /* ── Pet type selector ── */
         .pet-selector {
             display: flex;
             justify-content: center;
-            gap: 1rem;
-            margin-bottom: 2rem;
+            gap: 10px;
+            margin-bottom: 28px;
             flex-wrap: wrap;
         }
 
         .pet-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-color);
-            color: var(--text-primary);
-            padding: 1rem 2rem;
-            border-radius: 9999px;
-            font-size: 1.1rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 10px 22px;
+            border-radius: 999px;
+            font-size: 0.95rem;
             font-weight: 600;
+            font-family: 'Outfit', sans-serif;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 7px;
         }
 
         .pet-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            transform: translateY(-2px);
+            background: rgba(255,255,255,0.08);
+            color: var(--text);
+            transform: translateY(-1px);
         }
 
         .pet-btn.active {
-            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            background: linear-gradient(135deg, var(--purple), var(--purple2));
             border-color: transparent;
-            box-shadow: 0 10px 15px -3px rgba(139, 92, 246, 0.4);
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(139,92,246,0.35);
         }
 
-        /* Filter Controls */
+        /* ── Controls ── */
         .controls {
             display: grid;
-            grid-template-columns: 1fr 1fr auto;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 12px;
+            margin-bottom: 20px;
+            align-items: end;
+        }
+
+        @media (max-width: 700px) {
+            .controls { grid-template-columns: 1fr 1fr; }
+            .search-btn { grid-column: 1 / -1; }
+        }
+        @media (max-width: 480px) {
+            .controls { grid-template-columns: 1fr; }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--muted);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding-left: 4px;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            background: rgba(0,0,0,0.25);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 11px 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-family: 'Outfit', sans-serif;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            appearance: none;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238892a4' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+        }
+
+        select option { background: #1e2535; }
+
+        input[type="text"]:focus,
+        select:focus {
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px rgba(139,92,246,0.18);
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, var(--pink), var(--pink2));
+            border: none;
+            color: #fff;
+            padding: 11px 28px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            height: 44px;
+        }
+
+        .search-btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(236,72,153,0.35);
+        }
+
+        /* ── Alphabet filter ── */
+        .alphabet-wrap {
+            background: rgba(0,0,0,0.18);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 28px;
         }
 
         .alphabet-filter {
             display: flex;
             flex-wrap: wrap;
+            gap: 5px;
             justify-content: center;
-            gap: 0.5rem;
-            margin-bottom: 2.5rem;
-            background: rgba(0, 0, 0, 0.2);
-            padding: 1rem;
-            border-radius: 16px;
-            border: 1px solid var(--border-color);
         }
 
         .alpha-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-color);
-            color: var(--text-primary);
-            width: 36px;
-            height: 36px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            width: 34px;
+            height: 34px;
             border-radius: 8px;
-            font-size: 0.9rem;
-            font-weight: 600;
+            font-size: 0.82rem;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.15s ease;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
         .alpha-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            transform: translateY(-2px);
+            background: rgba(255,255,255,0.09);
+            color: var(--text);
         }
 
         .alpha-btn.active {
-            background: var(--primary-color);
+            background: var(--purple);
             border-color: transparent;
-            box-shadow: 0 4px 6px -1px rgba(139, 92, 246, 0.4);
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(139,92,246,0.4);
         }
 
-        @media (max-width: 640px) {
-            .controls {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .input-group {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .input-group label {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-            font-weight: 600;
-            margin-left: 0.5rem;
-        }
-
-        input[type="text"],
-        select {
-            width: 100%;
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid var(--border-color);
-            color: var(--text-primary);
-            padding: 1rem 1.5rem;
-            border-radius: 16px;
-            font-size: 1rem;
-            outline: none;
-            transition: border-color 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        select option {
-            background: var(--surface-color);
-            color: var(--text-primary);
-        }
-
-        input[type="text"]:focus,
-        select:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.25);
-        }
-
-        .search-btn {
-            align-self: flex-end;
-            background: linear-gradient(135deg, var(--accent-color), #be185d);
-            border: none;
-            color: white;
-            padding: 1rem 2.5rem;
-            border-radius: 16px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            height: 56px;
-            /* Match input height */
-        }
-
-        .search-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 15px -3px rgba(236, 72, 153, 0.4);
-        }
-
-        .search-btn:active {
-            transform: translateY(0);
-        }
-
-        /* Results Grid */
-        .results-container {
-            margin-top: 2rem;
-        }
-
+        /* ── Results ── */
         .results-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1.5rem;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 1rem;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .results-header h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
         }
 
         .results-count {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
+            font-size: 0.82rem;
+            color: var(--muted);
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            padding: 3px 10px;
+            border-radius: 999px;
         }
 
+        /* ── Grid ── */
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
         }
 
+        /* ── Name card ── */
         .card {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 1.5rem;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 14px 16px;
             text-align: center;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
+            cursor: pointer;
             position: relative;
             overflow: hidden;
-            animation: scaleIn 0.4s ease-out backwards;
+            animation: popIn 0.3s ease-out backwards;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(139,92,246,0.06), rgba(236,72,153,0.06));
+            opacity: 0;
+            transition: opacity 0.2s;
         }
 
         .card:hover {
-            transform: translateY(-5px);
-            background: rgba(255, 255, 255, 0.05);
-            border-color: rgba(255, 255, 255, 0.2);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            transform: translateY(-4px);
+            border-color: rgba(139,92,246,0.35);
+            box-shadow: 0 16px 32px rgba(0,0,0,0.35);
+        }
+
+        .card:hover::before { opacity: 1; }
+
+        .card:active { transform: translateY(-1px); }
+
+        .card-emoji {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            display: block;
         }
 
         .card-name {
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            color: var(--text-primary);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
         }
 
         .card-theme {
             display: inline-block;
-            background: rgba(139, 92, 246, 0.2);
+            background: rgba(139,92,246,0.15);
             color: #c4b5fd;
-            padding: 0.25rem 0.75rem;
-            border-radius: 9999px;
-            font-size: 0.8rem;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
             font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
         }
 
         .card-types {
-            margin-top: 0.75rem;
             display: flex;
             justify-content: center;
-            gap: 0.4rem;
+            gap: 4px;
+            margin-top: 4px;
         }
 
-        .type-icon {
-            font-size: 1.1rem;
-            opacity: 0.7;
+        .type-pill {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.06);
+            color: var(--muted);
         }
 
-        .empty-state {
-            text-align: center;
-            padding: 3rem;
-            color: var(--text-secondary);
+        .copy-hint {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            background: linear-gradient(135deg, var(--purple), var(--pink));
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 5px;
+            transform: translateY(100%);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover .copy-hint { transform: translateY(0); }
+
+        .copied-toast {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--surface2);
+            border: 1px solid rgba(139,92,246,0.4);
+            color: #c4b5fd;
+            padding: 10px 22px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.2s, transform 0.2s;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .copied-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ── Featured owner card ── */
+        .card-featured {
             grid-column: 1 / -1;
+            background: linear-gradient(135deg, rgba(139,92,246,0.18), rgba(236,72,153,0.14));
+            border: 1px solid rgba(139,92,246,0.45);
+            border-radius: 18px;
+            padding: 28px 24px 22px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            animation: popIn 0.35s ease-out backwards;
+            box-shadow: 0 12px 40px rgba(139,92,246,0.2);
+            transition: all 0.2s ease;
+        }
+
+        .card-featured:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 50px rgba(139,92,246,0.3);
+            border-color: rgba(139,92,246,0.7);
+        }
+
+        .card-featured:hover .copy-hint { transform: translateY(0); }
+
+        .card-featured .card-emoji { font-size: 2.8rem; margin-bottom: 10px; }
+
+        .card-featured .card-name {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff 30%, #c4b5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .owner-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, var(--purple), var(--pink));
+            color: #fff;
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .card-featured .card-theme { font-size: 0.78rem; margin-bottom: 10px; }
+        .card-featured .card-types { margin-top: 6px; }
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--muted);
         }
 
         .empty-state-icon {
             font-size: 3rem;
-            margin-bottom: 1rem;
-            opacity: 0.5;
+            margin-bottom: 12px;
+            opacity: 0.4;
         }
 
-        /* Animations */
-        @keyframes fadeInDown {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        .empty-state h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text);
         }
 
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
+        .empty-state p { font-size: 0.9rem; }
 
-            to {
-                opacity: 1;
-            }
+        /* ── Animations ── */
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.92) translateY(6px); }
+            to   { opacity: 1; transform: scale(1)    translateY(0); }
         }
 
-        @keyframes scaleIn {
-            from {
-                opacity: 0;
-                transform: scale(0.9);
-            }
+        /* ── Footer ── */
+        .page-footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
 
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
+        .page-footer a {
+            color: #c4b5fd;
+            font-weight: 600;
+            text-decoration: none;
         }
     </style>
 </head>
-
 <body>
 
-    <header>
-        <h1>NameMyPet</h1>
-        <p>Find the perfect identity for your new best friend</p>
-    </header>
+    <!-- Hero -->
+    <div class="hero">
+        <div class="hero-badge">🐾 Pet Name Finder</div>
+        <h1>Name My Pet</h1>
+        <p>Find the perfect name for your new best friend — browse thousands of names by theme and letter.</p>
+    </div>
 
-    <div class="container">
-        <div class="pet-selector" id="petSelector">
-            <button class="pet-btn active" data-type="ALL">🐾 All Pets</button>
-            <button class="pet-btn" data-type="CAT">🐱 Cat</button>
-            <button class="pet-btn" data-type="DOG">🐶 Dog</button>
-            <button class="pet-btn" data-type="RABBIT">🐰 Rabbit</button>
-        </div>
+    <!-- Main card -->
+    <div class="main-card">
+        <div class="panel">
 
-        <div class="controls">
-            <div class="input-group">
-                <label for="searchInput">Starts with / Name</label>
-                <input type="text" id="searchInput" placeholder="e.g., L or Luna..." autocomplete="off">
+            <!-- Pet type -->
+            <div class="pet-selector" id="petSelector">
+                <button class="pet-btn active" data-type="ALL">🐾 All Pets</button>
+                <button class="pet-btn" data-type="CAT">🐱 Cat</button>
+                <button class="pet-btn" data-type="DOG">🐶 Dog</button>
+                <button class="pet-btn" data-type="RABBIT">🐰 Rabbit</button>
             </div>
 
-            <div class="input-group">
-                <label for="themeSelect">Theme</label>
-                <select id="themeSelect">
-                    <option value="ALL">Any Theme</option>
-                    <option value="Cute">Cute</option>
-                    <option value="Fierce">Fierce</option>
-                    <option value="Nature">Nature</option>
-                    <option value="Space">Space</option>
-                    <option value="Funny">Funny</option>
-                    <option value="Royalty">Royalty</option>
-                    <option value="Animals">Animals</option>
-                </select>
+            <!-- Controls -->
+            <div class="controls">
+                <div class="input-group">
+                    <label for="searchInput">Search by name</label>
+                    <input type="text" id="searchInput" placeholder="e.g. Luna, Milo…" autocomplete="off">
+                </div>
+
+                <div class="input-group">
+                    <label for="themeSelect">Theme</label>
+                    <select id="themeSelect">
+                        <option value="ALL">Any Theme</option>
+                        <option value="Cute">Cute</option>
+                        <option value="Fierce">Fierce</option>
+                        <option value="Nature">Nature</option>
+                        <option value="Space">Space</option>
+                        <option value="Funny">Funny</option>
+                        <option value="Royalty">Royalty</option>
+                        <option value="Animals">Animals</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="genderSelect">Length</label>
+                    <select id="genderSelect">
+                        <option value="ALL">Any</option>
+                        <option value="SHORT">Short names</option>
+                        <option value="LONG">Long names</option>
+                    </select>
+                </div>
+
+                <button class="search-btn" id="searchBtn">✨ Discover</button>
             </div>
 
-            <button class="search-btn" id="searchBtn">✨ Discover</button>
-        </div>
-        
-        <div class="alphabet-filter" id="alphabetFilter">
-            <!-- Alphabet buttons populated via JS -->
-        </div>
+            <!-- Alphabet filter -->
+            <div class="alphabet-wrap">
+                <div class="alphabet-filter" id="alphabetFilter"></div>
+            </div>
 
-        <div class="results-container">
+            <!-- Results -->
             <div class="results-header">
                 <h2>Suggested Names</h2>
-                <span class="results-count" id="resultsCount">0 names found</span>
+                <span class="results-count" id="resultsCount">Loading…</span>
             </div>
-            <div class="grid" id="resultsGrid">
-                <!-- Cards will be populated here -->
-            </div>
+
+            <div class="grid" id="resultsGrid"></div>
+
         </div>
     </div>
+
+    <div class="page-footer">
+        <a href="../home.html">← Back to Mark's Lab</a>
+    </div>
+
+    <!-- Copy toast -->
+    <div class="copied-toast" id="copiedToast">Copied to clipboard!</div>
 
     <script src="petnames.h"></script>
     <script src="petnames_cats.h"></script>
     <script src="petnames_dogs.h"></script>
     <script src="petnames_rabbits.h"></script>
     <script>
-        // Load external data
-        const petData = window.externalPetData || [];
+        const petData = (window.externalPetData || []).filter(p => /^[A-Za-z\s\-']+$/.test(p.name));
 
-        const typeIcons = {
-            'CAT': '🐱',
-            'DOG': '🐶',
-            'RABBIT': '🐰'
-        };
+        const typeIcons  = { CAT: '🐱', DOG: '🐶', RABBIT: '🐰' };
+        const typeLabels = { CAT: 'Cat', DOG: 'Dog', RABBIT: 'Rabbit' };
 
-        // State
-        let selectedType = 'ALL';
+        let selectedType   = 'ALL';
         let selectedLetter = 'ALL';
 
-        // Initialize Alphabet Bar
+        // ── Alphabet bar ──────────────────────────────────────────────────────
         const alphabetFilter = document.getElementById('alphabetFilter');
-        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-        
-        // Add "All" button
-        const allBtn = document.createElement('button');
-        allBtn.className = 'alpha-btn active';
-        allBtn.textContent = 'All';
-        allBtn.onclick = () => filterByLetter('ALL', allBtn);
-        alphabetFilter.appendChild(allBtn);
 
-        // Add A-Z buttons
-        alphabet.forEach(letter => {
+        const allAlphaBtn = document.createElement('button');
+        allAlphaBtn.className = 'alpha-btn active';
+        allAlphaBtn.textContent = 'All';
+        allAlphaBtn.onclick = () => filterByLetter('ALL', allAlphaBtn);
+        alphabetFilter.appendChild(allAlphaBtn);
+
+        'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(letter => {
             const btn = document.createElement('button');
             btn.className = 'alpha-btn';
             btn.textContent = letter;
@@ -437,114 +611,140 @@
             alphabetFilter.appendChild(btn);
         });
 
-        function filterByLetter(letter, btnElement) {
-            // Update active state
+        function filterByLetter(letter, el) {
             document.querySelectorAll('.alpha-btn').forEach(b => b.classList.remove('active'));
-            if(btnElement) btnElement.classList.add('active');
-            
+            el.classList.add('active');
             selectedLetter = letter;
             performSearch();
         }
 
-        // DOM Elements
-        const petBtns = document.querySelectorAll('.pet-btn');
-        const searchInput = document.getElementById('searchInput');
-        const themeSelect = document.getElementById('themeSelect');
-        const searchBtn = document.getElementById('searchBtn');
-        const resultsGrid = document.getElementById('resultsGrid');
-        const resultsCount = document.getElementById('resultsCount');
-
-        // Event Listeners
-        petBtns.forEach(btn => {
+        // ── Pet type buttons ──────────────────────────────────────────────────
+        document.querySelectorAll('.pet-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                // Update active class
-                petBtns.forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.pet-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-
-                // Update state
-                selectedType = btn.getAttribute('data-type');
-
-                // Optional: auto-search on type change for better UX
+                selectedType = btn.dataset.type;
                 performSearch();
             });
         });
 
-        searchBtn.addEventListener('click', performSearch);
-
-        // Allow pressing Enter in the search input
-        searchInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                performSearch();
-            }
+        // ── Search ────────────────────────────────────────────────────────────
+        document.getElementById('searchBtn').addEventListener('click', performSearch);
+        document.getElementById('searchInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter') performSearch();
         });
+        document.getElementById('themeSelect').addEventListener('change', performSearch);
+        document.getElementById('genderSelect').addEventListener('change', performSearch);
 
-        // Search Logic
         function performSearch() {
-            const searchTerm = searchInput.value.trim().toLowerCase();
-            const selectedTheme = themeSelect.value;
+            const term   = document.getElementById('searchInput').value.trim().toLowerCase();
+            const theme  = document.getElementById('themeSelect').value;
+            const feel   = document.getElementById('genderSelect').value;
 
-            // Filter the data
-            const results = petData.filter(pet => {
-                // Type filter
-                const typeMatch = selectedType === 'ALL' || pet.types.includes(selectedType);
-
-                // Theme filter
-                const themeMatch = selectedTheme === 'ALL' || pet.theme === selectedTheme;
-
-                // Name/Start Letter filter
-                const searchMatch = searchTerm === '' || pet.name.toLowerCase().startsWith(searchTerm);
-                
-                // Alphabet bar filter
+            let results = petData.filter(pet => {
+                const typeMatch  = selectedType === 'ALL' || pet.types.includes(selectedType);
+                const themeMatch = theme === 'ALL' || pet.theme === theme;
                 const alphaMatch = selectedLetter === 'ALL' || pet.name.toUpperCase().startsWith(selectedLetter);
-
-                return typeMatch && themeMatch && searchMatch && alphaMatch;
+                const termMatch  = term === '' || pet.name.toLowerCase().includes(term);
+                const feelMatch  = feel === 'ALL'
+                    ? true
+                    : feel === 'SHORT' ? pet.name.length <= 5
+                    : pet.name.length > 5;
+                return typeMatch && themeMatch && alphaMatch && termMatch && feelMatch;
             });
+
+            // Shuffle for freshness
+            results = results.sort(() => Math.random() - 0.5);
 
             renderResults(results);
         }
 
-        // Render Results
+        // ── Render ────────────────────────────────────────────────────────────
+        const OWNER_NAMES = ['Button', 'Cheetah'];
+
         function renderResults(results) {
-            resultsGrid.innerHTML = '';
-            resultsCount.textContent = `${results.length} name${results.length !== 1 ? 's' : ''} found`;
+            const grid  = document.getElementById('resultsGrid');
+            const count = document.getElementById('resultsCount');
+            grid.innerHTML = '';
+            count.textContent = results.length + ' name' + (results.length !== 1 ? 's' : '') + ' found';
 
             if (results.length === 0) {
-                resultsGrid.innerHTML = `
+                grid.innerHTML = `
                     <div class="empty-state">
                         <div class="empty-state-icon">🐾</div>
                         <h3>No names found</h3>
-                        <p>Try adjusting your filters to discover more names!</p>
-                    </div>
-                `;
+                        <p>Try adjusting your filters or clearing the search.</p>
+                    </div>`;
                 return;
             }
 
-            // Shuffle array to make it feel fresh
-            const shuffled = results.sort(() => 0.5 - Math.random());
+            // Separate featured (owner) names from the rest
+            const featured = results.filter(p => OWNER_NAMES.includes(p.name));
+            const rest     = results.filter(p => !OWNER_NAMES.includes(p.name));
 
-            shuffled.forEach((pet, index) => {
+            // Render featured cards first
+            featured.forEach((pet, i) => {
                 const card = document.createElement('div');
-                card.className = 'card';
-                // Add staggered animation delay
-                card.style.animationDelay = `${index * 0.05}s`;
+                card.className = 'card-featured';
+                card.style.animationDelay = i * 0.05 + 's';
+                card.title = 'Click to copy name';
 
-                const typeIconsHtml = pet.types.map(t => `<span class="type-icon" title="${t}">${typeIcons[t]}</span>`).join('');
+                const typePills = pet.types.map(t =>
+                    `<span class="type-pill">${typeLabels[t] || t}</span>`
+                ).join('');
 
                 card.innerHTML = `
+                    <span class="card-emoji">🐱</span>
+                    <div class="owner-label">⭐ Owner's Cat's Name</div>
                     <div class="card-name">${pet.name}</div>
                     <div class="card-theme">${pet.theme}</div>
-                    <div class="card-types">
-                        ${typeIconsHtml}
-                    </div>
+                    <div class="card-types">${typePills}</div>
+                    <div class="copy-hint">Copy name</div>
                 `;
 
-                resultsGrid.appendChild(card);
+                card.addEventListener('click', () => copyName(pet.name));
+                grid.appendChild(card);
+            });
+
+            // Render remaining cards
+            rest.forEach((pet, i) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.animationDelay = Math.min((featured.length + i) * 0.04, 0.6) + 's';
+                card.title = 'Click to copy name';
+
+                const emoji = pet.types.includes('CAT') ? '🐱'
+                            : pet.types.includes('DOG') ? '🐶' : '🐰';
+
+                const typePills = pet.types.map(t =>
+                    `<span class="type-pill">${typeLabels[t] || t}</span>`
+                ).join('');
+
+                card.innerHTML = `
+                    <span class="card-emoji">${emoji}</span>
+                    <div class="card-name">${pet.name}</div>
+                    <div class="card-theme">${pet.theme}</div>
+                    <div class="card-types">${typePills}</div>
+                    <div class="copy-hint">Copy name</div>
+                `;
+
+                card.addEventListener('click', () => copyName(pet.name));
+                grid.appendChild(card);
             });
         }
 
-        // Initial render
+        // ── Copy to clipboard ─────────────────────────────────────────────────
+        function copyName(name) {
+            navigator.clipboard.writeText(name).catch(() => {});
+            const toast = document.getElementById('copiedToast');
+            toast.textContent = '"' + name + '" copied!';
+            toast.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // ── Init ──────────────────────────────────────────────────────────────
         performSearch();
     </script>
 </body>
-
 </html>
