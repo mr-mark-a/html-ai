@@ -475,6 +475,45 @@
         .fx-heartbeat{ animation: fx-heartbeat 1.3s ease infinite; }
 
         /* ── Publish / result ── */
+        /* ── Sponsor toggle ── */
+        .sponsor-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 18px;
+            padding: 12px 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.88rem;
+            color: var(--muted);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .sponsor-toggle input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .sponsor-toggle span {
+            flex: 1;
+        }
+
+        .sponsor-toggle .sponsor-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 20px;
+            background: rgba(108,92,231,0.18);
+            color: var(--accent);
+            border: 1px solid rgba(108,92,231,0.3);
+            white-space: nowrap;
+        }
+
         .tinyurl-btn {
             margin-top: 10px;
             display: inline-block;
@@ -731,6 +770,13 @@
             fill: currentColor;
         }
 
+        .preview-footer {
+            margin-top: 20px;
+            font-size: 0.72rem;
+            opacity: 0.55;
+            text-align: center;
+        }
+
         @media (max-width: 860px) {
             .layout {
                 grid-template-columns: 1fr;
@@ -788,15 +834,25 @@
 
                 <div id="linksList"></div>
 
+                <label class="sponsor-toggle">
+                    <input type="checkbox" id="hideFooterToggle" />
+                    <span>Hide "Powered by LinkMask" footer on my page</span>
+                    <span class="sponsor-badge">Sponsor</span>
+                </label>
+
                 <div class="publish-bar">
                     <button type="button" class="btn btn-primary" id="publishBtn">Create &amp; Publish Page</button>
                 </div>
 
                 <div class="result-box" id="resultBox">
                     <strong>Your LinkMask page is ready!</strong>
+                    <p style="font-size:0.82rem;color:var(--muted);margin:8px 0 4px;">📱 Mobile link (share this — works on all devices on same browser):</p>
+                    <div class="result-url" id="resultUrlShort"></div>
+                    <p style="font-size:0.82rem;color:var(--muted);margin:10px 0 4px;">🔗 Full self-contained link (works cross-device, may be long for mobile):</p>
                     <div class="result-url" id="resultUrl"></div>
                     <div class="result-actions">
-                        <button type="button" class="btn btn-ghost" id="copyBtn">Copy Link</button>
+                        <button type="button" class="btn btn-ghost" id="copyBtn">Copy Mobile Link</button>
+                        <button type="button" class="btn btn-ghost" id="copyFullBtn">Copy Full Link</button>
                         <a href="#" class="btn btn-primary" id="openPageBtn">Open Page</a>
                     </div>
                     <div class="qr-wrap">
@@ -851,7 +907,17 @@
             dusk:     { bg: 'linear-gradient(160deg, #1e1b4b 0%, #4c1d95 40%, #db2777 75%, #f97316 100%)', color: '#fdf4ff', btnBg: 'rgba(0,0,0,0.25)',       btnBorder: 'rgba(255,255,255,0.22)' },
             sand:     { bg: 'linear-gradient(160deg, #78350f 0%, #b45309 45%, #fde68a 100%)',           color: '#1c1917',  btnBg: 'rgba(0,0,0,0.2)',          btnBorder: 'rgba(255,255,255,0.2)' },
             glacier:  { bg: 'linear-gradient(160deg, #083344 0%, #0e7490 50%, #67e8f9 100%)',           color: '#ecfeff',  btnBg: 'rgba(255,255,255,0.14)',   btnBorder: 'rgba(255,255,255,0.22)' },
-            noir:     { bg: 'linear-gradient(160deg, #000000 0%, #111111 60%, #1a1a1a 100%)',           color: '#d4d4d4',  btnBg: 'rgba(255,255,255,0.07)',   btnBorder: 'rgba(255,255,255,0.12)' }
+            noir:      { bg: 'linear-gradient(160deg, #000000 0%, #111111 60%, #1a1a1a 100%)',                    color: '#d4d4d4',  btnBg: 'rgba(255,255,255,0.07)',   btnBorder: 'rgba(255,255,255,0.12)' },
+            neon:      { bg: 'linear-gradient(160deg, #0d0d0d 0%, #001a00 50%, #003300 100%)',                   color: '#39ff14',  btnBg: 'rgba(57,255,20,0.1)',      btnBorder: 'rgba(57,255,20,0.35)' },
+            bubblegum: { bg: 'linear-gradient(160deg, #f9a8d4 0%, #fbcfe8 50%, #fce7f3 100%)',                   color: '#831843',  btnBg: 'rgba(255,255,255,0.55)',   btnBorder: 'rgba(131,24,67,0.18)' },
+            deepspace: { bg: 'linear-gradient(160deg, #000000 0%, #0a0a2e 40%, #1a0533 70%, #2d1b69 100%)',      color: '#e0d7ff',  btnBg: 'rgba(255,255,255,0.08)',   btnBorder: 'rgba(160,140,255,0.3)' },
+            copper:    { bg: 'linear-gradient(160deg, #1c0a00 0%, #6b3a2a 45%, #c87941 75%, #e8b88a 100%)',      color: '#fff8f0',  btnBg: 'rgba(0,0,0,0.25)',         btnBorder: 'rgba(255,255,255,0.22)' },
+            mint:      { bg: 'linear-gradient(160deg, #d1fae5 0%, #a7f3d0 50%, #ecfdf5 100%)',                   color: '#064e3b',  btnBg: 'rgba(255,255,255,0.6)',    btnBorder: 'rgba(6,78,59,0.18)' },
+            galaxy:    { bg: 'linear-gradient(160deg, #0b001a 0%, #1e0338 35%, #3b0764 60%, #6d28d9 85%, #a855f7 100%)', color: '#f5f3ff', btnBg: 'rgba(0,0,0,0.3)', btnBorder: 'rgba(168,85,247,0.4)' },
+            cherry:    { bg: 'linear-gradient(160deg, #2d0010 0%, #9f1239 50%, #fb7185 100%)',                   color: '#fff1f2',  btnBg: 'rgba(0,0,0,0.25)',         btnBorder: 'rgba(255,255,255,0.22)' },
+            coffee:    { bg: 'linear-gradient(160deg, #1c0a00 0%, #3b1f0e 45%, #6b4226 75%, #a0714f 100%)',      color: '#fdf8f0',  btnBg: 'rgba(0,0,0,0.22)',         btnBorder: 'rgba(255,255,255,0.18)' },
+            steel:     { bg: 'linear-gradient(160deg, #0f172a 0%, #1e3a5f 50%, #2563eb 100%)',                   color: '#eff6ff',  btnBg: 'rgba(255,255,255,0.1)',    btnBorder: 'rgba(255,255,255,0.2)' },
+            lavender:  { bg: 'linear-gradient(160deg, #2e1065 0%, #5b21b6 45%, #c4b5fd 100%)',                   color: '#f5f3ff',  btnBg: 'rgba(0,0,0,0.2)',          btnBorder: 'rgba(255,255,255,0.25)' }
         };
 
         // ── Icons ────────────────────────────────────────────────────────────────
@@ -1140,8 +1206,6 @@
 
             if (previewMode === 'desktop') {
                 container.className = 'desktop-frame';
-
-                // Build desktop chrome + body
                 container.style.background = '';
                 container.style.color      = '';
                 container.innerHTML = `
@@ -1156,6 +1220,7 @@
                         <div class="preview-name" id="previewName"></div>
                         <div class="preview-bio"  id="previewBio"></div>
                         <div class="preview-links" id="previewLinks"></div>
+                        <div class="preview-footer" id="previewFooter">Powered by <strong>LinkMask</strong> &bull; Create your own</div>
                     </div>`;
             } else {
                 container.className = 'phone-frame';
@@ -1165,7 +1230,8 @@
                     <div class="preview-avatar" id="previewAvatar"></div>
                     <div class="preview-name"   id="previewName"></div>
                     <div class="preview-bio"    id="previewBio"></div>
-                    <div class="preview-links"  id="previewLinks"></div>`;
+                    <div class="preview-links"  id="previewLinks"></div>
+                    <div class="preview-footer" id="previewFooter">Powered by <strong>LinkMask</strong> &bull; Create your own</div>`;
             }
 
             // Fill avatar
@@ -1204,6 +1270,11 @@
                 btn.style.borderColor = item.btnColor ? item.btnColor : theme.btnBorder;
                 previewLinksEl.appendChild(btn);
             });
+
+            const previewFooterEl = document.getElementById('previewFooter');
+            if (previewFooterEl) {
+                previewFooterEl.style.display = document.getElementById('hideFooterToggle').checked ? 'none' : '';
+            }
         }
 
         // ── Preview mode toggle ──────────────────────────────────────────────────
@@ -1276,7 +1347,10 @@
             midnight: 'Midnight', emerald: 'Emerald', minimal: 'Minimal',
             volcanic: 'Volcanic', arctic: 'Arctic', candy: 'Candy', slate: 'Slate',
             lava: 'Lava', moss: 'Moss', dusk: 'Dusk', sand: 'Sand',
-            glacier: 'Glacier', noir: 'Noir'
+            glacier: 'Glacier', noir: 'Noir',
+            neon: 'Neon Grid', bubblegum: 'Bubblegum', deepspace: 'Deep Space',
+            copper: 'Copper', mint: 'Mint Fresh', galaxy: 'Galaxy',
+            cherry: 'Cherry', coffee: 'Coffee', steel: 'Steel Blue', lavender: 'Lavender'
         };
 
         function buildSwatches() {
@@ -1346,36 +1420,53 @@
             const id = generatePageId();
             const payload = {
                 id,
-                name:      displayNameEl.value.trim() || 'Untitled Page',
-                bio:       bioEl.value.trim(),
-                avatarUrl: avatarUrlEl.value.trim(),
-                theme:     themeEl.value,
-                links:     links.filter((l) => l.label.trim() || l.url.trim()).map((l) => ({ ...l }))
+                name:        displayNameEl.value.trim() || 'Untitled Page',
+                bio:         bioEl.value.trim(),
+                avatarUrl:   avatarUrlEl.value.trim(),
+                theme:       themeEl.value,
+                hideFooter:  document.getElementById('hideFooterToggle').checked,
+                links:       links.filter((l) => l.label.trim() || l.url.trim()).map((l) => ({ ...l }))
             };
 
             localStorage.setItem('linkmask_page_' + id, JSON.stringify(payload));
 
-            const encoded   = encodePayload(payload);
-            const targetHref = `use.html#${id}|${encoded}`;
-            const fullUrl   = window.location.protocol === 'file:'
-                ? `https://mr-mark-a.github.io/html-ai/linkmask/${targetHref}`
-                : new URL(targetHref, window.location.href).href;
+            const encoded    = encodePayload(payload);
+            const shortHref  = `use.html#${id}`;
+            const fullHref   = `use.html#${id}|${encoded}`;
+            const shortUrl   = window.location.protocol === 'file:'
+                ? `https://mr-mark-a.github.io/html-ai/linkmask/${shortHref}`
+                : new URL(shortHref, window.location.href).href;
+            const fullUrl    = window.location.protocol === 'file:'
+                ? `https://mr-mark-a.github.io/html-ai/linkmask/${fullHref}`
+                : new URL(fullHref, window.location.href).href;
 
             document.getElementById('resultUrl').textContent = fullUrl;
-            document.getElementById('openPageBtn').href      = targetHref;
+            document.getElementById('resultUrlShort').textContent = shortUrl;
+            document.getElementById('openPageBtn').href = shortHref;
             document.getElementById('resultBox').classList.add('visible');
 
-            buildQR(fullUrl);
+            buildQR(shortUrl);
         });
 
         document.getElementById('copyBtn').addEventListener('click', async () => {
-            const text = document.getElementById('resultUrl').textContent;
+            const text = document.getElementById('resultUrlShort').textContent;
             if (!text) return;
             try {
                 await navigator.clipboard.writeText(text);
                 const btn = document.getElementById('copyBtn');
                 btn.textContent = 'Copied!';
-                setTimeout(() => { btn.textContent = 'Copy Link'; }, 1500);
+                setTimeout(() => { btn.textContent = 'Copy Mobile Link'; }, 1500);
+            } catch { /* clipboard permission unavailable */ }
+        });
+
+        document.getElementById('copyFullBtn').addEventListener('click', async () => {
+            const text = document.getElementById('resultUrl').textContent;
+            if (!text) return;
+            try {
+                await navigator.clipboard.writeText(text);
+                const btn = document.getElementById('copyFullBtn');
+                btn.textContent = 'Copied!';
+                setTimeout(() => { btn.textContent = 'Copy Full Link'; }, 1500);
             } catch { /* clipboard permission unavailable */ }
         });
 
@@ -1384,6 +1475,8 @@
             if (text) { try { await navigator.clipboard.writeText(text); } catch { /* ignore */ } }
             window.open('https://tinyurl.com', '_blank', 'noopener,noreferrer');
         });
+
+        document.getElementById('hideFooterToggle').addEventListener('change', renderPreview);
 
         buildSwatches();
         renderLinksEditor();
