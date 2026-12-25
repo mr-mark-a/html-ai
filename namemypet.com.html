@@ -586,7 +586,20 @@
     <script src="petnames_dogs.h"></script>
     <script src="petnames_rabbits.h"></script>
     <script>
-        const petData = (window.externalPetData || []).filter(p => /^[A-Za-z\s\-']+$/.test(p.name));
+        const petData = (window.externalPetData || [])
+            .map(p => ({ ...p, name: String(p.name || '').replace(/\d/g, '').trim() }))
+            .filter(p => /^[A-Za-z\s\-']+$/.test(p.name))
+            .reduce((names, pet) => {
+                const key = pet.name.toLowerCase() + '|' + pet.theme;
+                const existing = names.get(key);
+                if (existing) {
+                    existing.types = [...new Set([...existing.types, ...pet.types])];
+                } else {
+                    names.set(key, { ...pet, types: [...pet.types] });
+                }
+                return names;
+            }, new Map());
+        const displayPetData = [...petData.values()];
 
         const typeIcons  = { CAT: '🐱', DOG: '🐶', RABBIT: '🐰' };
         const typeLabels = { CAT: 'Cat', DOG: 'Dog', RABBIT: 'Rabbit' };
@@ -641,7 +654,7 @@
             const theme  = document.getElementById('themeSelect').value;
             const feel   = document.getElementById('genderSelect').value;
 
-            let results = petData.filter(pet => {
+            let results = displayPetData.filter(pet => {
                 const typeMatch  = selectedType === 'ALL' || pet.types.includes(selectedType);
                 const themeMatch = theme === 'ALL' || pet.theme === theme;
                 const alphaMatch = selectedLetter === 'ALL' || pet.name.toUpperCase().startsWith(selectedLetter);
