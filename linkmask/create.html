@@ -882,12 +882,9 @@
 
                 <div class="result-box" id="resultBox">
                     <strong>Your LinkMask page is ready!</strong>
-                    <p style="font-size:0.82rem;color:var(--muted);margin:8px 0 4px;">📱 Mobile link (share this — works on all devices on same browser):</p>
-                    <div class="result-url" id="resultUrlShort"></div>
-                    <p style="font-size:0.82rem;color:var(--muted);margin:10px 0 4px;">🔗 Full self-contained link (works cross-device, may be long for mobile):</p>
+                    <p style="font-size:0.82rem;color:var(--muted);margin:10px 0 4px;">🔗 Full self-contained link (works across devices):</p>
                     <div class="result-url" id="resultUrl"></div>
                     <div class="result-actions">
-                        <button type="button" class="btn btn-ghost" id="copyBtn">Copy Mobile Link</button>
                         <button type="button" class="btn btn-ghost" id="copyFullBtn">Copy Full Link</button>
                         <a href="#" class="btn btn-primary" id="openPageBtn">Open Page</a>
                     </div>
@@ -1500,32 +1497,16 @@
             localStorage.setItem('linkmask_page_' + id, JSON.stringify(payload));
 
             const encoded    = encodePayload(payload);
-            const shortHref  = `use.html#${id}`;
             const fullHref   = `use.html#${id}|${encoded}`;
-            const shortUrl   = window.location.protocol === 'file:'
-                ? `https://mr-mark-a.github.io/html-ai/linkmask/${shortHref}`
-                : new URL(shortHref, window.location.href).href;
             const fullUrl    = window.location.protocol === 'file:'
                 ? `https://mr-mark-a.github.io/html-ai/linkmask/${fullHref}`
                 : new URL(fullHref, window.location.href).href;
 
             document.getElementById('resultUrl').textContent = fullUrl;
-            document.getElementById('resultUrlShort').textContent = shortUrl;
-            document.getElementById('openPageBtn').href = shortHref;
+            document.getElementById('openPageBtn').href = fullHref;
             document.getElementById('resultBox').classList.add('visible');
 
-            buildQR(shortUrl);
-        });
-
-        document.getElementById('copyBtn').addEventListener('click', async () => {
-            const text = document.getElementById('resultUrlShort').textContent;
-            if (!text) return;
-            try {
-                await navigator.clipboard.writeText(text);
-                const btn = document.getElementById('copyBtn');
-                btn.textContent = 'Copied!';
-                setTimeout(() => { btn.textContent = 'Copy Mobile Link'; }, 1500);
-            } catch { /* clipboard permission unavailable */ }
+            buildQR(fullUrl);
         });
 
         document.getElementById('copyFullBtn').addEventListener('click', async () => {
