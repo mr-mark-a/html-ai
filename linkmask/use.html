@@ -258,6 +258,37 @@
             vertical-align: middle;
             margin-right: 6px;
         }
+        .chatgpt-pattern {
+            position: relative;
+            isolation: isolate;
+        }
+
+        .chatgpt-pattern::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background-image: url("../images on webpage/codexicon.png");
+            background-size: 32px 32px;
+            background-repeat: repeat;
+            opacity: 0.07;
+        }
+
+        .chatgpt-sponsor {
+            text-decoration: none;
+        }
+
+        .chatgpt-sponsor img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+
+        .chatgpt-sponsor[hidden],
+        .sponsor-toggle[hidden] {
+            display: none;
+        }
     </style>
 </head>
 
@@ -299,7 +330,17 @@
             cherry:   { bg: 'linear-gradient(160deg, #2d0010 0%, #9f1239 50%, #fb7185 100%)',               color: '#fff1f2',  btnBg: 'rgba(0,0,0,0.25)',       btnBorder: 'rgba(255,255,255,0.22)' },
             coffee:   { bg: 'linear-gradient(160deg, #1c0a00 0%, #3b1f0e 45%, #6b4226 75%, #a0714f 100%)', color: '#fdf8f0',  btnBg: 'rgba(0,0,0,0.22)',       btnBorder: 'rgba(255,255,255,0.18)' },
             steel:    { bg: 'linear-gradient(160deg, #0f172a 0%, #1e3a5f 50%, #2563eb 100%)',               color: '#eff6ff',  btnBg: 'rgba(255,255,255,0.1)',  btnBorder: 'rgba(255,255,255,0.2)' },
-            lavender: { bg: 'linear-gradient(160deg, #2e1065 0%, #5b21b6 45%, #c4b5fd 100%)',               color: '#f5f3ff',  btnBg: 'rgba(0,0,0,0.2)',        btnBorder: 'rgba(255,255,255,0.25)' }
+            lavender: { bg: 'linear-gradient(160deg, #2e1065 0%, #5b21b6 45%, #c4b5fd 100%)',               color: '#f5f3ff',  btnBg: 'rgba(0,0,0,0.2)',        btnBorder: 'rgba(255,255,255,0.25)' },
+            chatgpt: { bg: '#ffffff', color: '#17211e', btnBg: '#f1f5f3', btnBorder: '#d5ded9' },
+            sakura: { bg: 'linear-gradient(160deg, #fff1f5 0%, #f9c5d8 55%, #fce7ef 100%)', color: '#581c3b', btnBg: 'rgba(255,255,255,0.6)', btnBorder: 'rgba(0,0,0,0.16)' },
+            desert: { bg: 'linear-gradient(160deg, #49301e 0%, #a15c32 55%, #d49b62 100%)', color: '#fff5e8', btnBg: 'rgba(0,0,0,0.22)', btnBorder: 'rgba(255,255,255,0.25)' },
+            reef: { bg: 'linear-gradient(160deg, #073b4c 0%, #087e8b 55%, #e07a5f 100%)', color: '#fff7ed', btnBg: 'rgba(0,0,0,0.22)', btnBorder: 'rgba(255,255,255,0.25)' },
+            hologram: { bg: 'linear-gradient(160deg, #25224b 0%, #514b9b 55%, #167f91 100%)', color: '#f2f5ff', btnBg: 'rgba(0,0,0,0.22)', btnBorder: 'rgba(255,255,255,0.25)' },
+            matcha: { bg: 'linear-gradient(160deg, #e3edcf 0%, #c5d6a1 55%, #f2f5df 100%)', color: '#304122', btnBg: 'rgba(255,255,255,0.6)', btnBorder: 'rgba(0,0,0,0.16)' },
+            storm: { bg: 'linear-gradient(160deg, #121a29 0%, #344563 55%, #556a86 100%)', color: '#f1f5ff', btnBg: 'rgba(0,0,0,0.22)', btnBorder: 'rgba(255,255,255,0.25)' },
+            amber: { bg: 'linear-gradient(160deg, #3d2208 0%, #82430b 55%, #a65a13 100%)', color: '#fff7df', btnBg: 'rgba(0,0,0,0.22)', btnBorder: 'rgba(255,255,255,0.25)' },
+            platinum: { bg: 'linear-gradient(160deg, #e2e8f0 0%, #cbd5e1 55%, #f8fafc 100%)', color: '#1e293b', btnBg: 'rgba(255,255,255,0.6)', btnBorder: 'rgba(0,0,0,0.16)' },
+            aurum: { bg: 'linear-gradient(160deg, #21190b 0%, #57401a 55%, #826129 100%)', color: '#fff2c6', btnBg: 'rgba(0,0,0,0.22)', btnBorder: 'rgba(255,255,255,0.25)' }
         };
 
         // ── Icons ────────────────────────────────────────────────────────────────
@@ -401,6 +442,7 @@
         }
 
         function renderNotFound(id) {
+            document.body.classList.remove('chatgpt-pattern');
             document.body.style.background = THEMES.midnight.bg;
             document.body.style.color = THEMES.midnight.color;
             const app = document.getElementById('app');
@@ -479,6 +521,7 @@
             }
 
             const theme = THEMES[data.theme] || THEMES.midnight;
+            document.body.classList.toggle('chatgpt-pattern', data.theme === 'chatgpt');
             document.body.style.background = theme.bg;
             document.body.style.color = theme.color;
             document.title = `${data.name || 'LinkMask'} — LinkMask`;
@@ -547,6 +590,20 @@
                 linksContainer.appendChild(a);
             });
 
+            if (data.theme === 'chatgpt' && !data.hideChatgptSponsor) {
+                const sponsor = document.createElement('a');
+                sponsor.className = 'link-btn chatgpt-sponsor';
+                sponsor.href = 'https://chatgpt.com';
+                sponsor.style.background = theme.btnBg;
+                sponsor.style.borderColor = theme.btnBorder;
+                sponsor.target = '_blank';
+                sponsor.rel = 'noopener noreferrer';
+                const logo = document.createElement('img');
+                logo.src = '../images on webpage/codexicon.png';
+                logo.alt = '';
+                sponsor.append(logo, document.createTextNode('Chatgpt'));
+                linksContainer.appendChild(sponsor);
+            }
             app.appendChild(avatar);
             app.appendChild(h1);
             if (data.bio) app.appendChild(bio);
