@@ -26,11 +26,9 @@
 
         body {
             font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background:
-                radial-gradient(circle at 15% 15%, rgba(108, 92, 231, 0.18), transparent 40%),
-                radial-gradient(circle at 85% 20%, rgba(0, 206, 201, 0.14), transparent 38%),
-                var(--bg);
-            color: var(--text);
+            background: linear-gradient(160deg, #18020c 0%, #6b21a8 40%, #f97316 80%, #fbbf24 100%);
+            background-attachment: fixed;
+            color: #fff7ed;
             min-height: 100vh;
             line-height: 1.6;
         }
@@ -293,6 +291,23 @@
             flex-wrap: wrap;
         }
 
+        .made-with-images button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            border-radius: 12px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .made-with-images button:hover {
+            transform: translateY(-2px) scale(1.05);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
         .made-with-images img {
             height: 72px;
             width: auto;
@@ -306,10 +321,21 @@
     <div class="made-with-bar">
         <span class="made-with-text">Made with</span>
         <div class="made-with-images">
-            <img src="../images on webpage/kiroicon.png" alt="Kiro" />
-            <img src="../images on webpage/antigravityicon.png" alt="Antigravity" />
-            <img src="../images on webpage/vscicon.png" alt="VSCode" />
-            <img src="../images on webpage/codexicon.png" alt="Codex" />
+            <button type="button" data-url="https://kiro.dev/" aria-label="Kiro">
+                <img src="../images on webpage/kiroicon.png" alt="Kiro" />
+            </button>
+            <button type="button" data-url="https://antigravity.google/?gclsrc=aw.ds&amp;gad_source=1&amp;gad_campaignid=24326636105&amp;gclid=Cj0KCQiA6L3ZBhD_ARIsAPN7R7_IVpPKwePFbNJYqDHwLr71GJskuCYUoC527ueyNNbGtZb5hLmQDfIaAnGZEALw_wcB" aria-label="Antigravity">
+                <img src="../images on webpage/antigravityicon.png" alt="Antigravity" />
+            </button>
+            <button type="button" data-url="https://code.visualstudio.com/" aria-label="VS Code">
+                <img src="../images on webpage/vscicon.png" alt="VSCode" />
+            </button>
+            <button type="button" data-url="https://chatgpt.com/codex/?utm_source=google&amp;utm_medium=paid_search&amp;c_id=24151666316&amp;c_agid=199564296179&amp;c_crid=821408799335&amp;c_kwid=kwd-1988488503327&amp;c_ims=&amp;c_pms=20636&amp;c_nw=g&amp;c_dvc=c&amp;utm_campaign=24151666316&amp;gad_source=1&amp;gad_campaignid=24151666316&amp;gclid=Cj0KCQiA6L3ZBhD_ARIsAPN7R79g653bpcgwM4GGgnXxwC0MO92fFe5I9tloICkeQCtWvaxbRf4sKqEaAp6rEALw_wcB" aria-label="Codex">
+                <img src="../images on webpage/codexicon.png" alt="Codex" />
+            </button>
+            <button type="button" data-url="https://github.com/" aria-label="GitHub">
+                <img src="../images on webpage/Glogo.png" alt="Glogo" style="height: 84px;" />
+            </button>
         </div>
     </div>
 
@@ -384,6 +410,13 @@
             const hashIndex = raw.indexOf('#');
             const hash = hashIndex !== -1 ? raw.slice(hashIndex) : '#' + raw;
             window.location.href = 'use.html' + hash;
+        });
+
+        document.querySelectorAll('.made-with-images button').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const url = btn.dataset.url;
+                window.location.href = '../gotoexternalsitelink.confirm.html#redirectconfirm!??url=' + encodeURIComponent(url);
+            });
         });
     </script>
 </body>
