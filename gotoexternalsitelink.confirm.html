@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Confirm External Link</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            background: transparent;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            min-height: 100vh;
+            color: #fff7ed;
+        }
+
+        .ext-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .ext-modal {
+            background: #181c2b;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            color: #fff7ed;
+            text-align: center;
+        }
+
+        .ext-modal p {
+            font-size: 1.05rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .ext-modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border-color: rgba(255, 255, 255, 0.16);
+            color: #fff7ed;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6c5ce7, #5443d6);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="extLinkModal" class="ext-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="extModalMsg">
+        <div class="ext-modal">
+            <p id="extModalMsg"></p>
+            <div class="ext-modal-actions">
+                <button type="button" id="extModalCancel" class="btn btn-ghost">Cancel</button>
+                <button type="button" id="extModalContinue" class="btn btn-primary">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function normalizeUrl(raw) {
+            if (!raw) return '';
+            let val = raw.trim();
+            try {
+                val = decodeURIComponent(val);
+            } catch {
+                // keep val
+            }
+            if (val && !/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(val)) {
+                val = 'https://' + val;
+            }
+            return val;
+        }
+
+        function parseHashParams() {
+            const hash = window.location.hash || '';
+            const prefix = '#redirectconfirm!??url=';
+            if (!hash.startsWith(prefix)) return { targetUrl: '', cancelUrl: '' };
+            const rest = hash.slice(prefix.length);
+            const markerMatch = rest.match(/(?:&|\?)?urlincome=/);
+            if (!markerMatch) {
+                return { targetUrl: normalizeUrl(rest), cancelUrl: '' };
+            }
+            const idx = markerMatch.index;
+            const rawTarget = rest.slice(0, idx);
+            const rawCancel = rest.slice(idx + markerMatch[0].length);
+            return {
+                targetUrl: normalizeUrl(rawTarget),
+                cancelUrl: normalizeUrl(rawCancel)
+            };
+        }
+
+        function getRootDomain(url) {
+            try {
+                const host = new URL(url).hostname;
+                if (host.endsWith('.google')) return host + '.com';
+                const parts = host.split('.');
+                return parts.length > 2 ? parts.slice(-2).join('.') : host;
+            } catch {
+                return url;
+            }
+        }
+
+        const { targetUrl, cancelUrl } = parseHashParams();
+        const extModalMsg = document.getElementById('extModalMsg');
+        const extModalContinue = document.getElementById('extModalContinue');
+        const extModalCancel = document.getElementById('extModalCancel');
+
+        if (targetUrl) {
+            extModalMsg.textContent = 'This link is taking you to an external site, ' + getRootDomain(targetUrl);
+        } else {
+            extModalMsg.textContent = 'No external URL specified.';
+            extModalContinue.disabled = true;
+            extModalContinue.style.opacity = '0.5';
+            extModalContinue.style.cursor = 'not-allowed';
+        }
+
+        extModalContinue.addEventListener('click', function () {
+            if (targetUrl) {
+                window.open(targetUrl, '_blank', 'noopener,noreferrer');
+            }
+            if (window.parent !== window) {
+                window.parent.postMessage('close-ext-confirm', '*');
+            }
+        });
+
+        extModalCancel.addEventListener('click', function () {
+            if (cancelUrl) {
+                window.location.href = cancelUrl;
+            } else if (window.parent !== window) {
+                window.parent.postMessage('close-ext-confirm', '*');
+            } else if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.close();
+            }
+        });
+    </script>
+</body>
+
+</html>
